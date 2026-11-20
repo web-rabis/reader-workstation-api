@@ -32,7 +32,7 @@ func (res *Resource) visitsToday(w http.ResponseWriter, r *http.Request) {
 		VisitDateHigh:  &end,
 		ExitDateIsNull: &exitDateIsNull,
 	}
-	paging, err := readerModel.PagingParseFromHttp(r)
+	paging, err := PagingParse(r)
 	if err != nil {
 		_ = render.Render(w, r, httperrors.BadRequest(err))
 		return
