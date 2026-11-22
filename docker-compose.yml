@@ -1,9 +1,9 @@
 version: '3.8'
 
 services:
-  nlrk-reader-workstation-api:
-    container_name: nlrk-reader-workstation-api
-    image: shaisarov/nlrk-reader-workstation-api
+  nlrk-reader-workstation-api-v2:
+    container_name: nlrk-reader-workstation-api-v2
+    image: shaisarov/nlrk-reader-workstation-api-v2
     restart: unless-stopped
     build:
       context: .
@@ -12,7 +12,7 @@ services:
         - https_proxy
         - no_proxy
     ports:
-      - "8594:8594"
+      - "18594:8594"
     environment:
       - LISTEN=:8594
       - JWT_KEY=QowdicuD2K6h7oVpI4z7GjeX5COGRY52
