@@ -113,7 +113,7 @@ github.com/web-rabis/order-client/client
 github.com/web-rabis/order-client/client/grpc
 github.com/web-rabis/order-client/model
 github.com/web-rabis/order-client/protobuf
-# github.com/web-rabis/reader-client v0.0.0-20261013081954-15ff016d105a => ../reader-client
+# github.com/web-rabis/reader-client v0.0.1
 ## explicit; go 1.26.0
 github.com/web-rabis/reader-client
 github.com/web-rabis/reader-client/client
@@ -282,4 +282,3 @@ google.golang.org/protobuf/types/known/timestamppb
 # gopkg.in/yaml.v2 v2.4.0
 ## explicit; go 1.15
 gopkg.in/yaml.v2
-# github.com/web-rabis/reader-client => ../reader-client
