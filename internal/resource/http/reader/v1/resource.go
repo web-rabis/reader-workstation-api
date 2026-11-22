@@ -1,7 +1,6 @@
 package v1
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -11,39 +10,22 @@ import (
 
 	readerModel "github.com/web-rabis/reader-client/model"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/auth"
-	"github.com/web-rabis/reader-workstation-api/internal/manager/control"
-	"github.com/web-rabis/reader-workstation-api/internal/manager/ebook"
-	"github.com/web-rabis/reader-workstation-api/internal/manager/eorder"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/reader"
-	"github.com/web-rabis/reader-workstation-api/internal/manager/user"
-	ssoModel "github.com/web-rabis/sso-client/model"
 )
 
 type Resource struct {
-	path       string
-	authMan    *auth.Manager
-	readerMan  reader.IManager
-	userMan    *user.Manager
-	orderMan   eorder.IManager
-	ebookMan   ebook.IManager
-	controlMan control.IManager
+	path      string
+	authMan   *auth.Manager
+	readerMan reader.IManager
 }
 
 func NewAdminReaderResource(basePath string,
 	authMan *auth.Manager,
-	readerMan reader.IManager,
-	userMan *user.Manager,
-	orderMan eorder.IManager,
-	ebookMan ebook.IManager,
-	controlMan control.IManager) *Resource {
+	readerMan reader.IManager) *Resource {
 	return &Resource{
-		path:       basePath,
-		authMan:    authMan,
-		readerMan:  readerMan,
-		userMan:    userMan,
-		orderMan:   orderMan,
-		ebookMan:   ebookMan,
-		controlMan: controlMan,
+		path:      basePath,
+		authMan:   authMan,
+		readerMan: readerMan,
 	}
 }
 
@@ -58,21 +40,17 @@ func (res *Resource) Routes() chi.Router {
 		r.Use(jwtauth.Verifier(res.authMan.JWTAuth()))
 		r.Use(auth.NewUserAccessCtx(res.authMan.JWTKey()).ChiMiddleware)
 		r.Get("/", res.list)
-		r.Get("/{id}", res.byId)
-		r.Get("/{id}/photo", res.photo)
-		r.Put("/{id}/photo/rotate90", res.photoRotate90)
-		r.Put("/{id}/photo/rotate270", res.photoRotate270)
-		r.Put("/{id}", res.update)
-		r.Put("/{id}/approve", res.approve)
-		r.Put("/{id}/reject", res.reject)
-		r.Put("/{id}/renewal-registration", res.renewalRegistration)
+		r.Get("/global/{globalTicketNumber}", res.byGlobalTicketNumber)
+		r.Get("/{ticketNumber}", res.byTicketNumber)
+		r.Get("/{ticketNumber}/photo", res.photo)
+		r.Put("/{ticketNumber}/photo/rotate90", res.photoRotate90)
+		r.Put("/{ticketNumber}/photo/rotate270", res.photoRotate270)
+		r.Put("/{ticketNumber}", res.update)
+		r.Put("/{ticketNumber}/approve", res.approve)
+		r.Put("/{ticketNumber}/reject", res.reject)
+		r.Put("/{ticketNumber}/renewal-registration", res.renewalRegistration)
 		r.Post("/", res.create)
-		r.Delete("/{id}", res.delete)
-		r.Get("/visits/today", res.visitsToday)
-		r.Get("/visits/statistics", res.visitsStatistics)
-		r.Get("/{id}/visits/status", res.visitsStatus)
-		r.Post("/{id}/visits/check-in", res.visitsCheckIn)
-		r.Post("/{id}/visits/check-out", res.visitsCheckOut)
+		r.Delete("/{ticketNumber}", res.delete)
 	})
 
 	return r
@@ -155,33 +133,15 @@ func generateBarcode(ticketNumber int64) (string, error) {
 	return base + strconv.Itoa(checkDigit), nil
 }
 
-func (res *Resource) getReader(r *http.Request) (*readerModel.Reader, error) {
-	id := chi.URLParam(r, "id")
-	if id == "" {
-		return nil, errors.New("id is required")
+// userIdFromContext - id сотрудника из JWT-контекста запроса (для
+// аудита изменений в reader-service, см. ReaderCreate/Update/.../
+// RenewalRegistration); 0, если запрос выполнен без аутентификации
+// сотрудника. В отличие от getUser не делает лишний поход в БД за
+// Name/Username/Email - сам id уже лежит в контексте запроса.
+func userIdFromContext(r *http.Request) int64 {
+	v := r.Context().Value(auth.UserIDKey)
+	if v == nil {
+		return 0
 	}
-	_id, err := strconv.ParseInt(id, 10, 64)
-	if err != nil {
-		return nil, errors.New("invalid id")
-	}
-	return res.readerMan.ByTicketNumber(r.Context(), _id)
-}
-func (res *Resource) getUser(r *http.Request) (*readerModel.User, error) {
-	var u *ssoModel.User
-	var err error
-	if r.Context().Value(auth.UserIDKey) == nil {
-		return nil, errors.New("user id is empty")
-	}
-	userId := int(r.Context().Value(auth.UserIDKey).(float64))
-	u, err = res.userMan.ById(r.Context(), userId)
-	if err != nil {
-		return nil, err
-	}
-	return &readerModel.User{
-		Id:       u.Id,
-		Name:     u.Name,
-		Username: u.Username,
-		Email:    u.Email,
-		State:    u.State,
-	}, nil
+	return int64(v.(float64))
 }

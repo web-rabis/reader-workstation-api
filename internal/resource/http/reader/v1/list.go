@@ -60,9 +60,6 @@ func (res *Resource) list(w http.ResponseWriter, r *http.Request) {
 func parseReaderFilter(r *http.Request) (*readerModel.ReaderFilter, error) {
 	filter := readerModel.ReaderFilter{}
 
-	if status := r.URL.Query().Get("status"); status != "" && status != "*" {
-		filter.Status = status
-	}
 	if iin := r.URL.Query().Get("iin"); iin != "" {
 		filter.Iin = iin
 	}

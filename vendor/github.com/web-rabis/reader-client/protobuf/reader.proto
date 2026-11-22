@@ -7,6 +7,7 @@ import "google/protobuf/empty.proto";
 
 service ReaderSvc {
   rpc ReaderByTicketNumber(ByTicketNumberRequest) returns (Reader) {}
+  rpc ReaderByGlobalTicketNumber(ByGlobalTicketNumberRequest) returns (Reader) {}
   rpc ReaderByBarcode(ByBarcodeRequest) returns (Reader) {}
   rpc ReaderList(ReaderListRequest) returns (ReaderListResponse) {}
 
@@ -19,14 +20,11 @@ service ReaderSvc {
   rpc ReaderApprove(ReaderApproveRequest) returns (ReaderApproveResponse) {}
   rpc ReaderReject(ReaderRejectRequest) returns (google.protobuf.Empty) {}
   rpc ReaderRenewalRegistration(ReaderRenewalRegistrationRequest) returns (google.protobuf.Empty) {}
-
-  rpc ReaderPhotoByTicketNumber(ByTicketNumberRequest) returns (ReaderPhotoByTicketNumberResponse) {}
-  rpc ReaderUploadPhoto(ReaderUploadPhotoRequest) returns (google.protobuf.Empty) {}
 }
-service ControlSvc {
-  rpc ControlCheckIn(ControlCheckInRequest) returns (google.protobuf.Empty) {}
-  rpc ControlCheckOut(ControlCheckOutRequest) returns (google.protobuf.Empty) {}
-  rpc ControlList(ControlListRequest) returns (ControlListResponse) {}
+service VisitSvc {
+  rpc VisitCheckIn(VisitCheckInRequest) returns (google.protobuf.Empty) {}
+  rpc VisitCheckOut(VisitCheckOutRequest) returns (google.protobuf.Empty) {}
+  rpc VisitList(VisitListRequest) returns (VisitListResponse) {}
 
 }
 service DictionarySvc {
@@ -47,6 +45,9 @@ message EntityByIdRequest {
 }
 message ByTicketNumberRequest{
   int64 ticket_number = 1;
+}
+message ByGlobalTicketNumberRequest{
+  int64 global_ticket_number = 1;
 }
 message ByBarcodeRequest{
   string barcode = 1;
@@ -81,70 +82,74 @@ message ReaderRegistrationRequest  {
   string position = 19;
   string work_phone = 20;
   optional int64 academic_degree = 21;
-  bytes photo = 22;
+  string photo_key = 22;
 }
 message ReaderRegistrationResponse  {
   int64 ticket_number = 1;
+  // "pending" - новая заявка (или уже была pending-заявка у этого Iin);
+  // "active" - уже одобренный читатель, дубликат не создан;
+  // "rejected" - прошлая заявка была отклонена (новую не создаём).
   string status = 2;
 }
+// user_id - id сотрудника, выполняющего действие (для reader_audit в
+// reader-service, см. migrations/000001_init.up.sql); 0 - действие без
+// участия сотрудника.
 message ReaderCreateRequest {
   Reader reader = 1;
-  bytes photo = 2;
+  int64 user_id = 2;
 }
 message ReaderCreateResponse {
   int64 ticket_number = 1;
 }
 message ReaderUpdateRequest {
   Reader reader = 1;
-  bytes photo = 2;
+  int64 user_id = 2;
 }
 message ReaderDeleteRequest {
   int64 ticket_number = 1;
+  int64 user_id = 2;
 }
 message ReaderApproveRequest {
   int64 ticket_number = 1;
+  int64 user_id = 2;
 }
 message ReaderApproveResponse {
   int64 old_ticket_number = 1;
   int64 ticket_number = 2;
   string barcode = 3;
+  // "active" - Approve переводит читателя из "pending" в "active"
+  // (см. manager.Approve в reader-service).
   string status = 4;
   google.protobuf.Timestamp expirationD_date = 5;
 }
 message ReaderRejectRequest {
   int64 ticket_number = 1;
+  int64 user_id = 2;
 }
 message ReaderRenewalRegistrationRequest {
   int64 ticket_number = 1;
   int32 years = 2;
   int32 months = 3;
   int32 days = 4;
+  int64 user_id = 5;
 }
-message ReaderPhotoByTicketNumberResponse {
-  bytes photo = 1;
-}
-message ReaderUploadPhotoRequest {
-  int64 ticket_number = 1;
-  bytes photo = 2;
-  User user = 3;
-}
-message ControlCheckInRequest {
+// branch_id/department_id теперь приходят через grpc-metadata (tenant-
+// контекст вызывающего сервиса, см. reader-client/tenant.go), а не в
+// теле сообщения - поле department убрано.
+message VisitCheckInRequest {
   int64 ticket_number = 1;
   User user = 2;
-  string department = 3;
 }
-message ControlCheckOutRequest {
+message VisitCheckOutRequest {
   int64 ticket_number = 1;
   User user = 2;
-  int64 orders_count = 3;
-  string department = 4;
 }
-message ControlListRequest {
-  ControlFilter filters = 1;
+message VisitListRequest {
+  VisitFilter filters = 1;
   Paging paging = 2;
 }
-message ControlListResponse {
-  repeated Control result = 1;
+message VisitListResponse {
+  repeated Visit result = 1;
   int64 count = 2;
 }
 message DictionaryListRequest {

@@ -16,7 +16,7 @@ type BaseClient struct {
 
 	readerSvc     client.ReaderService
 	dictionarySvc client.DictionaryService
-	controlSvc    client.ControlService
+	visitSvc      client.VisitService
 }
 
 var _ client.Base = &BaseClient{}
@@ -60,9 +60,9 @@ func (c *BaseClient) DictionarySvc() client.DictionaryService {
 	return c.dictionarySvc
 }
 
-func (c *BaseClient) ControlSvc() client.ControlService {
-	if c.controlSvc == nil {
-		c.controlSvc = NewControlServiceClient(protobuf.NewControlSvcClient(c.conn))
+func (c *BaseClient) VisitSvc() client.VisitService {
+	if c.visitSvc == nil {
+		c.visitSvc = NewVisitServiceClient(protobuf.NewVisitSvcClient(c.conn))
 	}
-	return c.controlSvc
+	return c.visitSvc
 }

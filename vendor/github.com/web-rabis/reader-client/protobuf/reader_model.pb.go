@@ -24,45 +24,47 @@ const (
 
 type Reader struct {
 	state              protoimpl.MessageState `protogen:"open.v1"`
-	TicketNumber       int64                  `protobuf:"varint,1,opt,name=ticket_number,json=ticketNumber,proto3" json:"ticket_number,omitempty"`
-	Rfid               string                 `protobuf:"bytes,2,opt,name=rfid,proto3" json:"rfid,omitempty"`
-	Barcode            string                 `protobuf:"bytes,3,opt,name=barcode,proto3" json:"barcode,omitempty"`
-	TypeCard           *TypeCard              `protobuf:"bytes,4,opt,name=type_card,json=typeCard,proto3,oneof" json:"type_card,omitempty"`
-	RegistrationDate   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=registration_date,json=registrationDate,proto3,oneof" json:"registration_date,omitempty"`
-	ReregistrationDate *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=reregistration_date,json=reregistrationDate,proto3,oneof" json:"reregistration_date,omitempty"`
-	ExpirationDate     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=expiration_date,json=expirationDate,proto3,oneof" json:"expiration_date,omitempty"`
-	LastVisitDate      *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=last_visit_date,json=lastVisitDate,proto3,oneof" json:"last_visit_date,omitempty"`
-	DateCorrection     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=date_correction,json=dateCorrection,proto3,oneof" json:"date_correction,omitempty"`
-	ReadersHall        string                 `protobuf:"bytes,10,opt,name=readers_hall,json=readersHall,proto3" json:"readers_hall,omitempty"`
-	Status             string                 `protobuf:"bytes,11,opt,name=status,proto3" json:"status,omitempty"`
-	BranchId           string                 `protobuf:"bytes,12,opt,name=branch_id,json=branchId,proto3" json:"branch_id,omitempty"`
-	Iin                string                 `protobuf:"bytes,13,opt,name=iin,proto3" json:"iin,omitempty"`
-	Firstname          string                 `protobuf:"bytes,14,opt,name=firstname,proto3" json:"firstname,omitempty"`
-	Middlename         string                 `protobuf:"bytes,15,opt,name=middlename,proto3" json:"middlename,omitempty"`
-	Lastname           string                 `protobuf:"bytes,16,opt,name=lastname,proto3" json:"lastname,omitempty"`
-	YearBirth          int64                  `protobuf:"varint,17,opt,name=year_birth,json=yearBirth,proto3" json:"year_birth,omitempty"`
-	BirthDate          *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=birth_date,json=birthDate,proto3,oneof" json:"birth_date,omitempty"`
-	Sex                *Dictionary            `protobuf:"bytes,19,opt,name=sex,proto3,oneof" json:"sex,omitempty"`
-	SocialStatus       *SocialStatus          `protobuf:"bytes,20,opt,name=social_status,json=socialStatus,proto3,oneof" json:"social_status,omitempty"`
-	Nationality        *Dictionary            `protobuf:"bytes,21,opt,name=nationality,proto3,oneof" json:"nationality,omitempty"`
-	Speciality         *Dictionary            `protobuf:"bytes,22,opt,name=speciality,proto3,oneof" json:"speciality,omitempty"`
-	Address            string                 `protobuf:"bytes,23,opt,name=address,proto3" json:"address,omitempty"`
-	Email              string                 `protobuf:"bytes,24,opt,name=email,proto3" json:"email,omitempty"`
-	Phone              string                 `protobuf:"bytes,25,opt,name=phone,proto3" json:"phone,omitempty"`
-	WorkPhone          string                 `protobuf:"bytes,26,opt,name=work_phone,json=workPhone,proto3" json:"work_phone,omitempty"`
-	Education          *Dictionary            `protobuf:"bytes,27,opt,name=education,proto3,oneof" json:"education,omitempty"`
-	PlaceEmployment    string                 `protobuf:"bytes,28,opt,name=place_employment,json=placeEmployment,proto3" json:"place_employment,omitempty"`
-	Position           string                 `protobuf:"bytes,29,opt,name=position,proto3" json:"position,omitempty"`
-	Institution        *Dictionary            `protobuf:"bytes,30,opt,name=institution,proto3,oneof" json:"institution,omitempty"`
-	AcademicDegree     *Dictionary            `protobuf:"bytes,31,opt,name=academic_degree,json=academicDegree,proto3,oneof" json:"academic_degree,omitempty"`
-	Course             string                 `protobuf:"bytes,32,opt,name=course,proto3" json:"course,omitempty"`
-	Faculty            *Dictionary            `protobuf:"bytes,33,opt,name=faculty,proto3,oneof" json:"faculty,omitempty"`
-	Note               string                 `protobuf:"bytes,34,opt,name=note,proto3" json:"note,omitempty"`
-	PriznakUdal        string                 `protobuf:"bytes,35,opt,name=priznak_udal,json=priznakUdal,proto3" json:"priznak_udal,omitempty"`
-	Department         string                 `protobuf:"bytes,36,opt,name=department,proto3" json:"department,omitempty"`
-	IsEmployee         bool                   `protobuf:"varint,37,opt,name=is_employee,json=isEmployee,proto3" json:"is_employee,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	GlobalTicketNumber int64                  `protobuf:"varint,1,opt,name=global_ticket_number,json=globalTicketNumber,proto3" json:"global_ticket_number,omitempty"`
+	TicketNumber       int64                  `protobuf:"varint,2,opt,name=ticket_number,json=ticketNumber,proto3" json:"ticket_number,omitempty"`
+	LibraryId          int64                  `protobuf:"varint,3,opt,name=library_id,json=libraryId,proto3" json:"library_id,omitempty"`
+	BranchId           int64                  `protobuf:"varint,4,opt,name=branch_id,json=branchId,proto3" json:"branch_id,omitempty"`
+	RfidTag            string                 `protobuf:"bytes,5,opt,name=rfid_tag,json=rfidTag,proto3" json:"rfid_tag,omitempty"`
+	Barcode            string                 `protobuf:"bytes,6,opt,name=barcode,proto3" json:"barcode,omitempty"`
+	TypeCard           *TypeCard              `protobuf:"bytes,7,opt,name=type_card,json=typeCard,proto3,oneof" json:"type_card,omitempty"`
+	RegistrationDate   *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=registration_date,json=registrationDate,proto3,oneof" json:"registration_date,omitempty"`
+	ReregistrationDate *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=reregistration_date,json=reregistrationDate,proto3,oneof" json:"reregistration_date,omitempty"`
+	ExpirationDate     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=expiration_date,json=expirationDate,proto3,oneof" json:"expiration_date,omitempty"`
+	LastVisitDate      *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=last_visit_date,json=lastVisitDate,proto3,oneof" json:"last_visit_date,omitempty"`
+	CorrectionDate     *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=correction_date,json=correctionDate,proto3,oneof" json:"correction_date,omitempty"`
+	ReadersHall        string                 `protobuf:"bytes,13,opt,name=readers_hall,json=readersHall,proto3" json:"readers_hall,omitempty"`
+	Iin                string                 `protobuf:"bytes,14,opt,name=iin,proto3" json:"iin,omitempty"`
+	Firstname          string                 `protobuf:"bytes,15,opt,name=firstname,proto3" json:"firstname,omitempty"`
+	Middlename         string                 `protobuf:"bytes,16,opt,name=middlename,proto3" json:"middlename,omitempty"`
+	Lastname           string                 `protobuf:"bytes,17,opt,name=lastname,proto3" json:"lastname,omitempty"`
+	BirthDateYear      *int32                 `protobuf:"varint,18,opt,name=birth_date_year,json=birthDateYear,proto3,oneof" json:"birth_date_year,omitempty"`
+	BirthDate          *timestamppb.Timestamp `protobuf:"bytes,19,opt,name=birth_date,json=birthDate,proto3,oneof" json:"birth_date,omitempty"`
+	Sex                *Dictionary            `protobuf:"bytes,20,opt,name=sex,proto3,oneof" json:"sex,omitempty"`
+	SocialStatus       *SocialStatus          `protobuf:"bytes,21,opt,name=social_status,json=socialStatus,proto3,oneof" json:"social_status,omitempty"`
+	Nationality        *Dictionary            `protobuf:"bytes,22,opt,name=nationality,proto3,oneof" json:"nationality,omitempty"`
+	Speciality         *Dictionary            `protobuf:"bytes,23,opt,name=speciality,proto3,oneof" json:"speciality,omitempty"`
+	Address            string                 `protobuf:"bytes,24,opt,name=address,proto3" json:"address,omitempty"`
+	Email              string                 `protobuf:"bytes,25,opt,name=email,proto3" json:"email,omitempty"`
+	Phone              string                 `protobuf:"bytes,26,opt,name=phone,proto3" json:"phone,omitempty"`
+	WorkPhone          string                 `protobuf:"bytes,27,opt,name=work_phone,json=workPhone,proto3" json:"work_phone,omitempty"`
+	Education          *Dictionary            `protobuf:"bytes,28,opt,name=education,proto3,oneof" json:"education,omitempty"`
+	PlaceEmployment    string                 `protobuf:"bytes,29,opt,name=place_employment,json=placeEmployment,proto3" json:"place_employment,omitempty"`
+	Position           string                 `protobuf:"bytes,30,opt,name=position,proto3" json:"position,omitempty"`
+	Institution        *Dictionary            `protobuf:"bytes,31,opt,name=institution,proto3,oneof" json:"institution,omitempty"`
+	AcademicDegree     *Dictionary            `protobuf:"bytes,32,opt,name=academic_degree,json=academicDegree,proto3,oneof" json:"academic_degree,omitempty"`
+	Course             string                 `protobuf:"bytes,33,opt,name=course,proto3" json:"course,omitempty"`
+	Faculty            *Dictionary            `protobuf:"bytes,34,opt,name=faculty,proto3,oneof" json:"faculty,omitempty"`
+	Note               string                 `protobuf:"bytes,35,opt,name=note,proto3" json:"note,omitempty"`
+	IsEmployee         bool                   `protobuf:"varint,36,opt,name=is_employee,json=isEmployee,proto3" json:"is_employee,omitempty"`
+	PhotoKey           string                 `protobuf:"bytes,37,opt,name=photo_key,json=photoKey,proto3" json:"photo_key,omitempty"`
+	// "pending" (ждёт решения библиотекаря) | "active" | "rejected" | "deleted"
+	Status        string `protobuf:"bytes,38,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Reader) Reset() {
@@ -95,6 +97,13 @@ func (*Reader) Descriptor() ([]byte, []int) {
 	return file_protobuf_reader_model_proto_rawDescGZIP(), []int{0}
 }
 
+func (x *Reader) GetGlobalTicketNumber() int64 {
+	if x != nil {
+		return x.GlobalTicketNumber
+	}
+	return 0
+}
+
 func (x *Reader) GetTicketNumber() int64 {
 	if x != nil {
 		return x.TicketNumber
@@ -102,9 +111,23 @@ func (x *Reader) GetTicketNumber() int64 {
 	return 0
 }
 
-func (x *Reader) GetRfid() string {
+func (x *Reader) GetLibraryId() int64 {
 	if x != nil {
-		return x.Rfid
+		return x.LibraryId
+	}
+	return 0
+}
+
+func (x *Reader) GetBranchId() int64 {
+	if x != nil {
+		return x.BranchId
+	}
+	return 0
+}
+
+func (x *Reader) GetRfidTag() string {
+	if x != nil {
+		return x.RfidTag
 	}
 	return ""
 }
@@ -151,9 +174,9 @@ func (x *Reader) GetLastVisitDate() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *Reader) GetDateCorrection() *timestamppb.Timestamp {
+func (x *Reader) GetCorrectionDate() *timestamppb.Timestamp {
 	if x != nil {
-		return x.DateCorrection
+		return x.CorrectionDate
 	}
 	return nil
 }
@@ -161,20 +184,6 @@ func (x *Reader) GetDateCorrection() *timestamppb.Timestamp {
 func (x *Reader) GetReadersHall() string {
 	if x != nil {
 		return x.ReadersHall
-	}
-	return ""
-}
-
-func (x *Reader) GetStatus() string {
-	if x != nil {
-		return x.Status
-	}
-	return ""
-}
-
-func (x *Reader) GetBranchId() string {
-	if x != nil {
-		return x.BranchId
 	}
 	return ""
 }
@@ -207,9 +216,9 @@ func (x *Reader) GetLastname() string {
 	return ""
 }
 
-func (x *Reader) GetYearBirth() int64 {
-	if x != nil {
-		return x.YearBirth
+func (x *Reader) GetBirthDateYear() int32 {
+	if x != nil && x.BirthDateYear != nil {
+		return *x.BirthDateYear
 	}
 	return 0
 }
@@ -333,25 +342,25 @@ func (x *Reader) GetNote() string {
 	return ""
 }
 
-func (x *Reader) GetPriznakUdal() string {
-	if x != nil {
-		return x.PriznakUdal
-	}
-	return ""
-}
-
-func (x *Reader) GetDepartment() string {
-	if x != nil {
-		return x.Department
-	}
-	return ""
-}
-
 func (x *Reader) GetIsEmployee() bool {
 	if x != nil {
 		return x.IsEmployee
 	}
 	return false
+}
+
+func (x *Reader) GetPhotoKey() string {
+	if x != nil {
+		return x.PhotoKey
+	}
+	return ""
+}
+
+func (x *Reader) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
 }
 
 type Dictionary struct {
@@ -469,14 +478,17 @@ func (x *SocialStatus) GetName() string {
 type TypeCard struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
-	Type          string                 `protobuf:"bytes,2,opt,name=type,proto3" json:"type,omitempty"`
-	Code          string                 `protobuf:"bytes,3,opt,name=code,proto3" json:"code,omitempty"`
-	Web           string                 `protobuf:"bytes,4,opt,name=web,proto3" json:"web,omitempty"`
-	Email         string                 `protobuf:"bytes,5,opt,name=email,proto3" json:"email,omitempty"`
-	Instagram     string                 `protobuf:"bytes,6,opt,name=instagram,proto3" json:"instagram,omitempty"`
-	IsTerm        bool                   `protobuf:"varint,7,opt,name=is_term,json=isTerm,proto3" json:"is_term,omitempty"`
-	Photo         []byte                 `protobuf:"bytes,8,opt,name=photo,proto3" json:"photo,omitempty"`
-	PhotoTitle    []byte                 `protobuf:"bytes,9,opt,name=photo_title,json=photoTitle,proto3" json:"photo_title,omitempty"`
+	LibraryId     int64                  `protobuf:"varint,2,opt,name=library_id,json=libraryId,proto3" json:"library_id,omitempty"`
+	BranchId      *int64                 `protobuf:"varint,3,opt,name=branch_id,json=branchId,proto3,oneof" json:"branch_id,omitempty"`
+	IsDefault     bool                   `protobuf:"varint,4,opt,name=is_default,json=isDefault,proto3" json:"is_default,omitempty"`
+	Type          string                 `protobuf:"bytes,5,opt,name=type,proto3" json:"type,omitempty"`
+	Code          string                 `protobuf:"bytes,6,opt,name=code,proto3" json:"code,omitempty"`
+	Website       string                 `protobuf:"bytes,7,opt,name=website,proto3" json:"website,omitempty"`
+	Email         string                 `protobuf:"bytes,8,opt,name=email,proto3" json:"email,omitempty"`
+	InstagramUrl  string                 `protobuf:"bytes,9,opt,name=instagram_url,json=instagramUrl,proto3" json:"instagram_url,omitempty"`
+	TermYears     *int32                 `protobuf:"varint,10,opt,name=term_years,json=termYears,proto3,oneof" json:"term_years,omitempty"`
+	PhotoKey      string                 `protobuf:"bytes,11,opt,name=photo_key,json=photoKey,proto3" json:"photo_key,omitempty"`
+	TitlePhotoKey string                 `protobuf:"bytes,12,opt,name=title_photo_key,json=titlePhotoKey,proto3" json:"title_photo_key,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -518,6 +530,27 @@ func (x *TypeCard) GetId() int64 {
 	return 0
 }
 
+func (x *TypeCard) GetLibraryId() int64 {
+	if x != nil {
+		return x.LibraryId
+	}
+	return 0
+}
+
+func (x *TypeCard) GetBranchId() int64 {
+	if x != nil && x.BranchId != nil {
+		return *x.BranchId
+	}
+	return 0
+}
+
+func (x *TypeCard) GetIsDefault() bool {
+	if x != nil {
+		return x.IsDefault
+	}
+	return false
+}
+
 func (x *TypeCard) GetType() string {
 	if x != nil {
 		return x.Type
@@ -532,9 +565,9 @@ func (x *TypeCard) GetCode() string {
 	return ""
 }
 
-func (x *TypeCard) GetWeb() string {
+func (x *TypeCard) GetWebsite() string {
 	if x != nil {
-		return x.Web
+		return x.Website
 	}
 	return ""
 }
@@ -546,32 +579,32 @@ func (x *TypeCard) GetEmail() string {
 	return ""
 }
 
-func (x *TypeCard) GetInstagram() string {
+func (x *TypeCard) GetInstagramUrl() string {
 	if x != nil {
-		return x.Instagram
+		return x.InstagramUrl
 	}
 	return ""
 }
 
-func (x *TypeCard) GetIsTerm() bool {
-	if x != nil {
-		return x.IsTerm
+func (x *TypeCard) GetTermYears() int32 {
+	if x != nil && x.TermYears != nil {
+		return *x.TermYears
 	}
-	return false
+	return 0
 }
 
-func (x *TypeCard) GetPhoto() []byte {
+func (x *TypeCard) GetPhotoKey() string {
 	if x != nil {
-		return x.Photo
+		return x.PhotoKey
 	}
-	return nil
+	return ""
 }
 
-func (x *TypeCard) GetPhotoTitle() []byte {
+func (x *TypeCard) GetTitlePhotoKey() string {
 	if x != nil {
-		return x.PhotoTitle
+		return x.TitlePhotoKey
 	}
-	return nil
+	return ""
 }
 
 type Paging struct {
@@ -802,31 +835,32 @@ func (x *User) GetState() string {
 	return ""
 }
 
-type ControlFilter struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	VisitDateLow   *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=visit_date_low,json=visitDateLow,proto3,oneof" json:"visit_date_low,omitempty"`
-	VisitDateHigh  *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=visit_date_high,json=visitDateHigh,proto3,oneof" json:"visit_date_high,omitempty"`
-	ExitDateLow    *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=exit_date_low,json=exitDateLow,proto3,oneof" json:"exit_date_low,omitempty"`
-	ExitDateHigh   *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=exit_date_high,json=exitDateHigh,proto3,oneof" json:"exit_date_high,omitempty"`
-	ExitDateIsNull *bool                  `protobuf:"varint,5,opt,name=exit_date_is_null,json=exitDateIsNull,proto3,oneof" json:"exit_date_is_null,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+type VisitFilter struct {
+	state            protoimpl.MessageState `protogen:"open.v1"`
+	CheckedInAtLow   *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=checked_in_at_low,json=checkedInAtLow,proto3,oneof" json:"checked_in_at_low,omitempty"`
+	CheckedInAtHigh  *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=checked_in_at_high,json=checkedInAtHigh,proto3,oneof" json:"checked_in_at_high,omitempty"`
+	CheckedOutAtLow  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=checked_out_at_low,json=checkedOutAtLow,proto3,oneof" json:"checked_out_at_low,omitempty"`
+	CheckedOutAtHigh *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=checked_out_at_high,json=checkedOutAtHigh,proto3,oneof" json:"checked_out_at_high,omitempty"`
+	OpenOnly         *bool                  `protobuf:"varint,5,opt,name=open_only,json=openOnly,proto3,oneof" json:"open_only,omitempty"`
+	TicketNumber     *int64                 `protobuf:"varint,6,opt,name=ticket_number,json=ticketNumber,proto3,oneof" json:"ticket_number,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
-func (x *ControlFilter) Reset() {
-	*x = ControlFilter{}
+func (x *VisitFilter) Reset() {
+	*x = VisitFilter{}
 	mi := &file_protobuf_reader_model_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ControlFilter) String() string {
+func (x *VisitFilter) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ControlFilter) ProtoMessage() {}
+func (*VisitFilter) ProtoMessage() {}
 
-func (x *ControlFilter) ProtoReflect() protoreflect.Message {
+func (x *VisitFilter) ProtoReflect() protoreflect.Message {
 	mi := &file_protobuf_reader_model_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -838,75 +872,85 @@ func (x *ControlFilter) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ControlFilter.ProtoReflect.Descriptor instead.
-func (*ControlFilter) Descriptor() ([]byte, []int) {
+// Deprecated: Use VisitFilter.ProtoReflect.Descriptor instead.
+func (*VisitFilter) Descriptor() ([]byte, []int) {
 	return file_protobuf_reader_model_proto_rawDescGZIP(), []int{7}
 }
 
-func (x *ControlFilter) GetVisitDateLow() *timestamppb.Timestamp {
+func (x *VisitFilter) GetCheckedInAtLow() *timestamppb.Timestamp {
 	if x != nil {
-		return x.VisitDateLow
+		return x.CheckedInAtLow
 	}
 	return nil
 }
 
-func (x *ControlFilter) GetVisitDateHigh() *timestamppb.Timestamp {
+func (x *VisitFilter) GetCheckedInAtHigh() *timestamppb.Timestamp {
 	if x != nil {
-		return x.VisitDateHigh
+		return x.CheckedInAtHigh
 	}
 	return nil
 }
 
-func (x *ControlFilter) GetExitDateLow() *timestamppb.Timestamp {
+func (x *VisitFilter) GetCheckedOutAtLow() *timestamppb.Timestamp {
 	if x != nil {
-		return x.ExitDateLow
+		return x.CheckedOutAtLow
 	}
 	return nil
 }
 
-func (x *ControlFilter) GetExitDateHigh() *timestamppb.Timestamp {
+func (x *VisitFilter) GetCheckedOutAtHigh() *timestamppb.Timestamp {
 	if x != nil {
-		return x.ExitDateHigh
+		return x.CheckedOutAtHigh
 	}
 	return nil
 }
 
-func (x *ControlFilter) GetExitDateIsNull() bool {
-	if x != nil && x.ExitDateIsNull != nil {
-		return *x.ExitDateIsNull
+func (x *VisitFilter) GetOpenOnly() bool {
+	if x != nil && x.OpenOnly != nil {
+		return *x.OpenOnly
 	}
 	return false
 }
 
-type Control struct {
+func (x *VisitFilter) GetTicketNumber() int64 {
+	if x != nil && x.TicketNumber != nil {
+		return *x.TicketNumber
+	}
+	return 0
+}
+
+// Поля совпадают с internal/model/visit.Visit в reader-сервисе - visit
+// отдаётся клиентам как есть, без легаси-полей (zakazy/f51/count), см.
+// mapper.VisitToProto в reader.
+type Visit struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	TicketNumber  int64                  `protobuf:"varint,1,opt,name=ticket_number,json=ticketNumber,proto3" json:"ticket_number,omitempty"`
-	VisitDate     *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=visit_date,json=visitDate,proto3,oneof" json:"visit_date,omitempty"`
-	ExitDate      *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=exit_date,json=exitDate,proto3,oneof" json:"exit_date,omitempty"`
-	UserVisit     string                 `protobuf:"bytes,4,opt,name=user_visit,json=userVisit,proto3" json:"user_visit,omitempty"`
-	UserExit      string                 `protobuf:"bytes,5,opt,name=user_exit,json=userExit,proto3" json:"user_exit,omitempty"`
-	DepartmentF51 string                 `protobuf:"bytes,6,opt,name=department_f51,json=departmentF51,proto3" json:"department_f51,omitempty"`
-	Department    string                 `protobuf:"bytes,7,opt,name=department,proto3" json:"department,omitempty"`
-	OrdersCount   int64                  `protobuf:"varint,8,opt,name=orders_count,json=ordersCount,proto3" json:"orders_count,omitempty"`
-	Count         int64                  `protobuf:"varint,9,opt,name=count,proto3" json:"count,omitempty"`
+	Id            int64                  `protobuf:"varint,1,opt,name=id,proto3" json:"id,omitempty"`
+	ReaderId      int64                  `protobuf:"varint,2,opt,name=reader_id,json=readerId,proto3" json:"reader_id,omitempty"`
+	LibraryId     int64                  `protobuf:"varint,3,opt,name=library_id,json=libraryId,proto3" json:"library_id,omitempty"`
+	BranchId      int64                  `protobuf:"varint,4,opt,name=branch_id,json=branchId,proto3" json:"branch_id,omitempty"`
+	DepartmentId  *int64                 `protobuf:"varint,5,opt,name=department_id,json=departmentId,proto3,oneof" json:"department_id,omitempty"`
+	CheckedInAt   *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=checked_in_at,json=checkedInAt,proto3,oneof" json:"checked_in_at,omitempty"`
+	CheckedOutAt  *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=checked_out_at,json=checkedOutAt,proto3,oneof" json:"checked_out_at,omitempty"`
+	CheckedInBy   int64                  `protobuf:"varint,8,opt,name=checked_in_by,json=checkedInBy,proto3" json:"checked_in_by,omitempty"`
+	CheckedOutBy  int64                  `protobuf:"varint,9,opt,name=checked_out_by,json=checkedOutBy,proto3" json:"checked_out_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *Control) Reset() {
-	*x = Control{}
+func (x *Visit) Reset() {
+	*x = Visit{}
 	mi := &file_protobuf_reader_model_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *Control) String() string {
+func (x *Visit) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*Control) ProtoMessage() {}
+func (*Visit) ProtoMessage() {}
 
-func (x *Control) ProtoReflect() protoreflect.Message {
+func (x *Visit) ProtoReflect() protoreflect.Message {
 	mi := &file_protobuf_reader_model_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -918,70 +962,70 @@ func (x *Control) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use Control.ProtoReflect.Descriptor instead.
-func (*Control) Descriptor() ([]byte, []int) {
+// Deprecated: Use Visit.ProtoReflect.Descriptor instead.
+func (*Visit) Descriptor() ([]byte, []int) {
 	return file_protobuf_reader_model_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *Control) GetTicketNumber() int64 {
+func (x *Visit) GetId() int64 {
 	if x != nil {
-		return x.TicketNumber
+		return x.Id
 	}
 	return 0
 }
 
-func (x *Control) GetVisitDate() *timestamppb.Timestamp {
+func (x *Visit) GetReaderId() int64 {
 	if x != nil {
-		return x.VisitDate
-	}
-	return nil
-}
-
-func (x *Control) GetExitDate() *timestamppb.Timestamp {
-	if x != nil {
-		return x.ExitDate
-	}
-	return nil
-}
-
-func (x *Control) GetUserVisit() string {
-	if x != nil {
-		return x.UserVisit
-	}
-	return ""
-}
-
-func (x *Control) GetUserExit() string {
-	if x != nil {
-		return x.UserExit
-	}
-	return ""
-}
-
-func (x *Control) GetDepartmentF51() string {
-	if x != nil {
-		return x.DepartmentF51
-	}
-	return ""
-}
-
-func (x *Control) GetDepartment() string {
-	if x != nil {
-		return x.Department
-	}
-	return ""
-}
-
-func (x *Control) GetOrdersCount() int64 {
-	if x != nil {
-		return x.OrdersCount
+		return x.ReaderId
 	}
 	return 0
 }
 
-func (x *Control) GetCount() int64 {
+func (x *Visit) GetLibraryId() int64 {
 	if x != nil {
-		return x.Count
+		return x.LibraryId
+	}
+	return 0
+}
+
+func (x *Visit) GetBranchId() int64 {
+	if x != nil {
+		return x.BranchId
+	}
+	return 0
+}
+
+func (x *Visit) GetDepartmentId() int64 {
+	if x != nil && x.DepartmentId != nil {
+		return *x.DepartmentId
+	}
+	return 0
+}
+
+func (x *Visit) GetCheckedInAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CheckedInAt
+	}
+	return nil
+}
+
+func (x *Visit) GetCheckedOutAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CheckedOutAt
+	}
+	return nil
+}
+
+func (x *Visit) GetCheckedInBy() int64 {
+	if x != nil {
+		return x.CheckedInBy
+	}
+	return 0
+}
+
+func (x *Visit) GetCheckedOutBy() int64 {
+	if x != nil {
+		return x.CheckedOutBy
 	}
 	return 0
 }
@@ -990,64 +1034,64 @@ var File_protobuf_reader_model_proto protoreflect.FileDescriptor
 
 const file_protobuf_reader_model_proto_rawDesc = "" +
 	"\n" +
-	"\x1bprotobuf/reader_model.proto\x12\x06reader\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x0e\n" +
-	"\x06Reader\x12#\n" +
-	"\rticket_number\x18\x01 \x01(\x03R\fticketNumber\x12\x12\n" +
-	"\x04rfid\x18\x02 \x01(\tR\x04rfid\x12\x18\n" +
-	"\abarcode\x18\x03 \x01(\tR\abarcode\x122\n" +
-	"\ttype_card\x18\x04 \x01(\v2\x10.reader.TypeCardH\x00R\btypeCard\x88\x01\x01\x12L\n" +
-	"\x11registration_date\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\x10registrationDate\x88\x01\x01\x12P\n" +
-	"\x13reregistration_date\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\x12reregistrationDate\x88\x01\x01\x12H\n" +
-	"\x0fexpiration_date\x18\a \x01(\v2\x1a.google.protobuf.TimestampH\x03R\x0eexpirationDate\x88\x01\x01\x12G\n" +
-	"\x0flast_visit_date\x18\b \x01(\v2\x1a.google.protobuf.TimestampH\x04R\rlastVisitDate\x88\x01\x01\x12H\n" +
-	"\x0fdate_correction\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\x05R\x0edateCorrection\x88\x01\x01\x12!\n" +
-	"\freaders_hall\x18\n" +
-	" \x01(\tR\vreadersHall\x12\x16\n" +
-	"\x06status\x18\v \x01(\tR\x06status\x12\x1b\n" +
-	"\tbranch_id\x18\f \x01(\tR\bbranchId\x12\x10\n" +
-	"\x03iin\x18\r \x01(\tR\x03iin\x12\x1c\n" +
-	"\tfirstname\x18\x0e \x01(\tR\tfirstname\x12\x1e\n" +
+	"\x1bprotobuf/reader_model.proto\x12\x06reader\x1a\x1fgoogle/protobuf/timestamp.proto\"\x83\x0f\n" +
+	"\x06Reader\x120\n" +
+	"\x14global_ticket_number\x18\x01 \x01(\x03R\x12globalTicketNumber\x12#\n" +
+	"\rticket_number\x18\x02 \x01(\x03R\fticketNumber\x12\x1d\n" +
 	"\n" +
-	"middlename\x18\x0f \x01(\tR\n" +
+	"library_id\x18\x03 \x01(\x03R\tlibraryId\x12\x1b\n" +
+	"\tbranch_id\x18\x04 \x01(\x03R\bbranchId\x12\x19\n" +
+	"\brfid_tag\x18\x05 \x01(\tR\arfidTag\x12\x18\n" +
+	"\abarcode\x18\x06 \x01(\tR\abarcode\x122\n" +
+	"\ttype_card\x18\a \x01(\v2\x10.reader.TypeCardH\x00R\btypeCard\x88\x01\x01\x12L\n" +
+	"\x11registration_date\x18\b \x01(\v2\x1a.google.protobuf.TimestampH\x01R\x10registrationDate\x88\x01\x01\x12P\n" +
+	"\x13reregistration_date\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\x02R\x12reregistrationDate\x88\x01\x01\x12H\n" +
+	"\x0fexpiration_date\x18\n" +
+	" \x01(\v2\x1a.google.protobuf.TimestampH\x03R\x0eexpirationDate\x88\x01\x01\x12G\n" +
+	"\x0flast_visit_date\x18\v \x01(\v2\x1a.google.protobuf.TimestampH\x04R\rlastVisitDate\x88\x01\x01\x12H\n" +
+	"\x0fcorrection_date\x18\f \x01(\v2\x1a.google.protobuf.TimestampH\x05R\x0ecorrectionDate\x88\x01\x01\x12!\n" +
+	"\freaders_hall\x18\r \x01(\tR\vreadersHall\x12\x10\n" +
+	"\x03iin\x18\x0e \x01(\tR\x03iin\x12\x1c\n" +
+	"\tfirstname\x18\x0f \x01(\tR\tfirstname\x12\x1e\n" +
+	"\n" +
+	"middlename\x18\x10 \x01(\tR\n" +
 	"middlename\x12\x1a\n" +
-	"\blastname\x18\x10 \x01(\tR\blastname\x12\x1d\n" +
+	"\blastname\x18\x11 \x01(\tR\blastname\x12+\n" +
+	"\x0fbirth_date_year\x18\x12 \x01(\x05H\x06R\rbirthDateYear\x88\x01\x01\x12>\n" +
 	"\n" +
-	"year_birth\x18\x11 \x01(\x03R\tyearBirth\x12>\n" +
+	"birth_date\x18\x13 \x01(\v2\x1a.google.protobuf.TimestampH\aR\tbirthDate\x88\x01\x01\x12)\n" +
+	"\x03sex\x18\x14 \x01(\v2\x12.reader.DictionaryH\bR\x03sex\x88\x01\x01\x12>\n" +
+	"\rsocial_status\x18\x15 \x01(\v2\x14.reader.SocialStatusH\tR\fsocialStatus\x88\x01\x01\x129\n" +
+	"\vnationality\x18\x16 \x01(\v2\x12.reader.DictionaryH\n" +
+	"R\vnationality\x88\x01\x01\x127\n" +
 	"\n" +
-	"birth_date\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampH\x06R\tbirthDate\x88\x01\x01\x12)\n" +
-	"\x03sex\x18\x13 \x01(\v2\x12.reader.DictionaryH\aR\x03sex\x88\x01\x01\x12>\n" +
-	"\rsocial_status\x18\x14 \x01(\v2\x14.reader.SocialStatusH\bR\fsocialStatus\x88\x01\x01\x129\n" +
-	"\vnationality\x18\x15 \x01(\v2\x12.reader.DictionaryH\tR\vnationality\x88\x01\x01\x127\n" +
-	"\n" +
-	"speciality\x18\x16 \x01(\v2\x12.reader.DictionaryH\n" +
-	"R\n" +
+	"speciality\x18\x17 \x01(\v2\x12.reader.DictionaryH\vR\n" +
 	"speciality\x88\x01\x01\x12\x18\n" +
-	"\aaddress\x18\x17 \x01(\tR\aaddress\x12\x14\n" +
-	"\x05email\x18\x18 \x01(\tR\x05email\x12\x14\n" +
-	"\x05phone\x18\x19 \x01(\tR\x05phone\x12\x1d\n" +
+	"\aaddress\x18\x18 \x01(\tR\aaddress\x12\x14\n" +
+	"\x05email\x18\x19 \x01(\tR\x05email\x12\x14\n" +
+	"\x05phone\x18\x1a \x01(\tR\x05phone\x12\x1d\n" +
 	"\n" +
-	"work_phone\x18\x1a \x01(\tR\tworkPhone\x125\n" +
-	"\teducation\x18\x1b \x01(\v2\x12.reader.DictionaryH\vR\teducation\x88\x01\x01\x12)\n" +
-	"\x10place_employment\x18\x1c \x01(\tR\x0fplaceEmployment\x12\x1a\n" +
-	"\bposition\x18\x1d \x01(\tR\bposition\x129\n" +
-	"\vinstitution\x18\x1e \x01(\v2\x12.reader.DictionaryH\fR\vinstitution\x88\x01\x01\x12@\n" +
-	"\x0facademic_degree\x18\x1f \x01(\v2\x12.reader.DictionaryH\rR\x0eacademicDegree\x88\x01\x01\x12\x16\n" +
-	"\x06course\x18  \x01(\tR\x06course\x121\n" +
-	"\afaculty\x18! \x01(\v2\x12.reader.DictionaryH\x0eR\afaculty\x88\x01\x01\x12\x12\n" +
-	"\x04note\x18\" \x01(\tR\x04note\x12!\n" +
-	"\fpriznak_udal\x18# \x01(\tR\vpriznakUdal\x12\x1e\n" +
-	"\n" +
-	"department\x18$ \x01(\tR\n" +
-	"department\x12\x1f\n" +
-	"\vis_employee\x18% \x01(\bR\n" +
-	"isEmployeeB\f\n" +
+	"work_phone\x18\x1b \x01(\tR\tworkPhone\x125\n" +
+	"\teducation\x18\x1c \x01(\v2\x12.reader.DictionaryH\fR\teducation\x88\x01\x01\x12)\n" +
+	"\x10place_employment\x18\x1d \x01(\tR\x0fplaceEmployment\x12\x1a\n" +
+	"\bposition\x18\x1e \x01(\tR\bposition\x129\n" +
+	"\vinstitution\x18\x1f \x01(\v2\x12.reader.DictionaryH\rR\vinstitution\x88\x01\x01\x12@\n" +
+	"\x0facademic_degree\x18  \x01(\v2\x12.reader.DictionaryH\x0eR\x0eacademicDegree\x88\x01\x01\x12\x16\n" +
+	"\x06course\x18! \x01(\tR\x06course\x121\n" +
+	"\afaculty\x18\" \x01(\v2\x12.reader.DictionaryH\x0fR\afaculty\x88\x01\x01\x12\x12\n" +
+	"\x04note\x18# \x01(\tR\x04note\x12\x1f\n" +
+	"\vis_employee\x18$ \x01(\bR\n" +
+	"isEmployee\x12\x1b\n" +
+	"\tphoto_key\x18% \x01(\tR\bphotoKey\x12\x16\n" +
+	"\x06status\x18& \x01(\tR\x06statusB\f\n" +
 	"\n" +
 	"_type_cardB\x14\n" +
 	"\x12_registration_dateB\x16\n" +
 	"\x14_reregistration_dateB\x12\n" +
 	"\x10_expiration_dateB\x12\n" +
 	"\x10_last_visit_dateB\x12\n" +
-	"\x10_date_correctionB\r\n" +
+	"\x10_correction_dateB\x12\n" +
+	"\x10_birth_date_yearB\r\n" +
 	"\v_birth_dateB\x06\n" +
 	"\x04_sexB\x10\n" +
 	"\x0e_social_statusB\x0e\n" +
@@ -1066,18 +1110,27 @@ const file_protobuf_reader_model_proto_rawDesc = "" +
 	"\fSocialStatus\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04code\x18\x02 \x01(\tR\x04code\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\"\xd8\x01\n" +
+	"\x04name\x18\x03 \x01(\tR\x04name\"\xfd\x02\n" +
 	"\bTypeCard\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
-	"\x04type\x18\x02 \x01(\tR\x04type\x12\x12\n" +
-	"\x04code\x18\x03 \x01(\tR\x04code\x12\x10\n" +
-	"\x03web\x18\x04 \x01(\tR\x03web\x12\x14\n" +
-	"\x05email\x18\x05 \x01(\tR\x05email\x12\x1c\n" +
-	"\tinstagram\x18\x06 \x01(\tR\tinstagram\x12\x17\n" +
-	"\ais_term\x18\a \x01(\bR\x06isTerm\x12\x14\n" +
-	"\x05photo\x18\b \x01(\fR\x05photo\x12\x1f\n" +
-	"\vphoto_title\x18\t \x01(\fR\n" +
-	"photoTitle\"j\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1d\n" +
+	"\n" +
+	"library_id\x18\x02 \x01(\x03R\tlibraryId\x12 \n" +
+	"\tbranch_id\x18\x03 \x01(\x03H\x00R\bbranchId\x88\x01\x01\x12\x1d\n" +
+	"\n" +
+	"is_default\x18\x04 \x01(\bR\tisDefault\x12\x12\n" +
+	"\x04type\x18\x05 \x01(\tR\x04type\x12\x12\n" +
+	"\x04code\x18\x06 \x01(\tR\x04code\x12\x18\n" +
+	"\awebsite\x18\a \x01(\tR\awebsite\x12\x14\n" +
+	"\x05email\x18\b \x01(\tR\x05email\x12#\n" +
+	"\rinstagram_url\x18\t \x01(\tR\finstagramUrl\x12\"\n" +
+	"\n" +
+	"term_years\x18\n" +
+	" \x01(\x05H\x01R\ttermYears\x88\x01\x01\x12\x1b\n" +
+	"\tphoto_key\x18\v \x01(\tR\bphotoKey\x12&\n" +
+	"\x0ftitle_photo_key\x18\f \x01(\tR\rtitlePhotoKeyB\f\n" +
+	"\n" +
+	"_branch_idB\r\n" +
+	"\v_term_years\"j\n" +
 	"\x06Paging\x12\x16\n" +
 	"\x06offset\x18\x01 \x01(\x03R\x06offset\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x03R\x05limit\x12\x18\n" +
@@ -1099,35 +1152,35 @@ const file_protobuf_reader_model_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
 	"\busername\x18\x03 \x01(\tR\busername\x12\x14\n" +
 	"\x05email\x18\x04 \x01(\tR\x05email\x12\x14\n" +
-	"\x05state\x18\x05 \x01(\tR\x05state\"\xbd\x03\n" +
-	"\rControlFilter\x12E\n" +
-	"\x0evisit_date_low\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\fvisitDateLow\x88\x01\x01\x12G\n" +
-	"\x0fvisit_date_high\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\rvisitDateHigh\x88\x01\x01\x12C\n" +
-	"\rexit_date_low\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\vexitDateLow\x88\x01\x01\x12E\n" +
-	"\x0eexit_date_high\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x03R\fexitDateHigh\x88\x01\x01\x12.\n" +
-	"\x11exit_date_is_null\x18\x05 \x01(\bH\x04R\x0eexitDateIsNull\x88\x01\x01B\x11\n" +
-	"\x0f_visit_date_lowB\x12\n" +
-	"\x10_visit_date_highB\x10\n" +
-	"\x0e_exit_date_lowB\x11\n" +
-	"\x0f_exit_date_highB\x14\n" +
-	"\x12_exit_date_is_null\"\x85\x03\n" +
-	"\aControl\x12#\n" +
-	"\rticket_number\x18\x01 \x01(\x03R\fticketNumber\x12>\n" +
+	"\x05state\x18\x05 \x01(\tR\x05state\"\x8d\x04\n" +
+	"\vVisitFilter\x12J\n" +
+	"\x11checked_in_at_low\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\x0echeckedInAtLow\x88\x01\x01\x12L\n" +
+	"\x12checked_in_at_high\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\x0fcheckedInAtHigh\x88\x01\x01\x12L\n" +
+	"\x12checked_out_at_low\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x02R\x0fcheckedOutAtLow\x88\x01\x01\x12N\n" +
+	"\x13checked_out_at_high\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x03R\x10checkedOutAtHigh\x88\x01\x01\x12 \n" +
+	"\topen_only\x18\x05 \x01(\bH\x04R\bopenOnly\x88\x01\x01\x12(\n" +
+	"\rticket_number\x18\x06 \x01(\x03H\x05R\fticketNumber\x88\x01\x01B\x14\n" +
+	"\x12_checked_in_at_lowB\x15\n" +
+	"\x13_checked_in_at_highB\x15\n" +
+	"\x13_checked_out_at_lowB\x16\n" +
+	"\x14_checked_out_at_highB\f\n" +
 	"\n" +
-	"visit_date\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\tvisitDate\x88\x01\x01\x12<\n" +
-	"\texit_date\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\bexitDate\x88\x01\x01\x12\x1d\n" +
+	"_open_onlyB\x10\n" +
+	"\x0e_ticket_number\"\xa7\x03\n" +
+	"\x05Visit\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x1b\n" +
+	"\treader_id\x18\x02 \x01(\x03R\breaderId\x12\x1d\n" +
 	"\n" +
-	"user_visit\x18\x04 \x01(\tR\tuserVisit\x12\x1b\n" +
-	"\tuser_exit\x18\x05 \x01(\tR\buserExit\x12%\n" +
-	"\x0edepartment_f51\x18\x06 \x01(\tR\rdepartmentF51\x12\x1e\n" +
-	"\n" +
-	"department\x18\a \x01(\tR\n" +
-	"department\x12!\n" +
-	"\forders_count\x18\b \x01(\x03R\vordersCount\x12\x14\n" +
-	"\x05count\x18\t \x01(\x03R\x05countB\r\n" +
-	"\v_visit_dateB\f\n" +
-	"\n" +
-	"_exit_dateB\x15Z\x13./protobuf;protobufb\x06proto3"
+	"library_id\x18\x03 \x01(\x03R\tlibraryId\x12\x1b\n" +
+	"\tbranch_id\x18\x04 \x01(\x03R\bbranchId\x12(\n" +
+	"\rdepartment_id\x18\x05 \x01(\x03H\x00R\fdepartmentId\x88\x01\x01\x12C\n" +
+	"\rchecked_in_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\vcheckedInAt\x88\x01\x01\x12E\n" +
+	"\x0echecked_out_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampH\x02R\fcheckedOutAt\x88\x01\x01\x12\"\n" +
+	"\rchecked_in_by\x18\b \x01(\x03R\vcheckedInBy\x12$\n" +
+	"\x0echecked_out_by\x18\t \x01(\x03R\fcheckedOutByB\x10\n" +
+	"\x0e_department_idB\x10\n" +
+	"\x0e_checked_in_atB\x11\n" +
+	"\x0f_checked_out_atB\x15Z\x13./protobuf;protobufb\x06proto3"
 
 var (
 	file_protobuf_reader_model_proto_rawDescOnce sync.Once
@@ -1150,8 +1203,8 @@ var file_protobuf_reader_model_proto_goTypes = []any{
 	(*Paging)(nil),                // 4: reader.Paging
 	(*ReaderFilter)(nil),          // 5: reader.ReaderFilter
 	(*User)(nil),                  // 6: reader.User
-	(*ControlFilter)(nil),         // 7: reader.ControlFilter
-	(*Control)(nil),               // 8: reader.Control
+	(*VisitFilter)(nil),           // 7: reader.VisitFilter
+	(*Visit)(nil),                 // 8: reader.Visit
 	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
 }
 var file_protobuf_reader_model_proto_depIdxs = []int32{
@@ -1160,7 +1213,7 @@ var file_protobuf_reader_model_proto_depIdxs = []int32{
 	9,  // 2: reader.Reader.reregistration_date:type_name -> google.protobuf.Timestamp
 	9,  // 3: reader.Reader.expiration_date:type_name -> google.protobuf.Timestamp
 	9,  // 4: reader.Reader.last_visit_date:type_name -> google.protobuf.Timestamp
-	9,  // 5: reader.Reader.date_correction:type_name -> google.protobuf.Timestamp
+	9,  // 5: reader.Reader.correction_date:type_name -> google.protobuf.Timestamp
 	9,  // 6: reader.Reader.birth_date:type_name -> google.protobuf.Timestamp
 	1,  // 7: reader.Reader.sex:type_name -> reader.Dictionary
 	2,  // 8: reader.Reader.social_status:type_name -> reader.SocialStatus
@@ -1172,12 +1225,12 @@ var file_protobuf_reader_model_proto_depIdxs = []int32{
 	1,  // 14: reader.Reader.faculty:type_name -> reader.Dictionary
 	9,  // 15: reader.ReaderFilter.expiration_date_low:type_name -> google.protobuf.Timestamp
 	9,  // 16: reader.ReaderFilter.expiration_date_high:type_name -> google.protobuf.Timestamp
-	9,  // 17: reader.ControlFilter.visit_date_low:type_name -> google.protobuf.Timestamp
-	9,  // 18: reader.ControlFilter.visit_date_high:type_name -> google.protobuf.Timestamp
-	9,  // 19: reader.ControlFilter.exit_date_low:type_name -> google.protobuf.Timestamp
-	9,  // 20: reader.ControlFilter.exit_date_high:type_name -> google.protobuf.Timestamp
-	9,  // 21: reader.Control.visit_date:type_name -> google.protobuf.Timestamp
-	9,  // 22: reader.Control.exit_date:type_name -> google.protobuf.Timestamp
+	9,  // 17: reader.VisitFilter.checked_in_at_low:type_name -> google.protobuf.Timestamp
+	9,  // 18: reader.VisitFilter.checked_in_at_high:type_name -> google.protobuf.Timestamp
+	9,  // 19: reader.VisitFilter.checked_out_at_low:type_name -> google.protobuf.Timestamp
+	9,  // 20: reader.VisitFilter.checked_out_at_high:type_name -> google.protobuf.Timestamp
+	9,  // 21: reader.Visit.checked_in_at:type_name -> google.protobuf.Timestamp
+	9,  // 22: reader.Visit.checked_out_at:type_name -> google.protobuf.Timestamp
 	23, // [23:23] is the sub-list for method output_type
 	23, // [23:23] is the sub-list for method input_type
 	23, // [23:23] is the sub-list for extension type_name
@@ -1191,6 +1244,7 @@ func file_protobuf_reader_model_proto_init() {
 		return
 	}
 	file_protobuf_reader_model_proto_msgTypes[0].OneofWrappers = []any{}
+	file_protobuf_reader_model_proto_msgTypes[3].OneofWrappers = []any{}
 	file_protobuf_reader_model_proto_msgTypes[5].OneofWrappers = []any{}
 	file_protobuf_reader_model_proto_msgTypes[7].OneofWrappers = []any{}
 	file_protobuf_reader_model_proto_msgTypes[8].OneofWrappers = []any{}

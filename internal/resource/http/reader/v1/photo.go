@@ -16,16 +16,16 @@ import (
 // @Accept json
 // @Produce json
 // @Tags Reader
-// @Param id path int true "Reader Ticket Number"
+// @Param ticketNumber path int true "Reader Ticket Number"
 // @Success 200 {string} string "base64-encoded photo"
 // @Failure 400 {object} httperrors.Response
 // @Failure 401 {object} httperrors.Response
 // @Failure 403 {object} httperrors.Response
 // @Failure 404 {object} httperrors.Response
 // @Failure 500 {object} httperrors.Response
-// @Router /api/v1/reader/{id}/photo [get]
+// @Router /api/v1/reader/{ticketNumber}/photo [get]
 func (res *Resource) photo(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "id")
+	id := chi.URLParam(r, "ticketNumber")
 	if id == "" {
 		_ = render.Render(w, r, httperrors.BadRequest(errors.New("id is required")))
 		return

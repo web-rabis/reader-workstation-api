@@ -18,6 +18,9 @@ type key int
 
 const (
 	UserIDKey key = iota + 1
+	LibraryIDKey
+	BranchIDKey
+	DepartmentIDKey
 )
 
 type UserAccessCtx struct {
@@ -44,7 +47,9 @@ func (ua UserAccessCtx) ChiMiddleware(next http.Handler) http.Handler {
 		}
 		ctx := r.Context()
 		ctx = context.WithValue(ctx, UserIDKey, claims["id"])
-
+		ctx = context.WithValue(ctx, LibraryIDKey, claims["library_id"])
+		ctx = context.WithValue(ctx, BranchIDKey, claims["branch_id"])
+		ctx = context.WithValue(ctx, DepartmentIDKey, claims["department_id"])
 		next.ServeHTTP(w, r.WithContext(ctx))
 
 	})

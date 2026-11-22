@@ -10,15 +10,16 @@ import (
 
 	"github.com/web-rabis/reader-workstation-api/internal/config"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/auth"
-	"github.com/web-rabis/reader-workstation-api/internal/manager/control"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/dictionary"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/ebook"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/eorder"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/reader"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/user"
+	"github.com/web-rabis/reader-workstation-api/internal/manager/visit"
 	"github.com/web-rabis/reader-workstation-api/internal/resource/http"
 	dictionaryV1 "github.com/web-rabis/reader-workstation-api/internal/resource/http/dictionary/v1"
 	readerV1 "github.com/web-rabis/reader-workstation-api/internal/resource/http/reader/v1"
+	visitsV1 "github.com/web-rabis/reader-workstation-api/internal/resource/http/visits/v1"
 	cherver "github.com/web-rabis/servers/http"
 )
 
@@ -33,7 +34,7 @@ func Run(serversCtx context.Context, opts *config.APIServer,
 	readerMan reader.IManager,
 	orderMan eorder.IManager,
 	ebookMan ebook.IManager,
-	controlMan control.IManager,
+	visitMan visit.IManager,
 	userMan *user.Manager,
 	version string) error {
 	resources := []cherver.Resource{
@@ -43,7 +44,8 @@ func Run(serversCtx context.Context, opts *config.APIServer,
 		http.NewFilesResource("/files", opts.ServerConfig.FilesDir),
 		swaggerV1.NewSwaggerResource("/swagger", opts.ServerConfig.BasePath, "/files"),
 
-		readerV1.NewAdminReaderResource("/api/v1/reader", authMan, readerMan, userMan, orderMan, ebookMan, controlMan),
+		readerV1.NewAdminReaderResource("/api/v1/reader", authMan, readerMan),
+		visitsV1.NewVisitsResource("/api/v1/visits", authMan, visitMan),
 		dictionaryV1.NewAdminDictionaryResource("/api/v1/dictionary", authMan, dictMan),
 	}
 	httpSrv := cherver.New(

@@ -16,16 +16,16 @@ import (
 // @Accept json
 // @Produce json
 // @Tags Reader
-// @Param id path int true "Reader Ticket Number"
+// @Param ticketNumber path int true "Reader Ticket Number"
 // @Success 200 {string} string "OK"
 // @Failure 400 {object} httperrors.Response
 // @Failure 401 {object} httperrors.Response
 // @Failure 403 {object} httperrors.Response
 // @Failure 404 {object} httperrors.Response
 // @Failure 500 {object} httperrors.Response
-// @Router /api/v1/reader/{id}/renewal-registration [put]
+// @Router /api/v1/reader/{ticketNumber}/renewal-registration [put]
 func (res *Resource) renewalRegistration(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "id")
+	id := chi.URLParam(r, "ticketNumber")
 	if id == "" {
 		_ = render.Render(w, r, httperrors.BadRequest(errors.New("id is required")))
 		return
@@ -35,7 +35,7 @@ func (res *Resource) renewalRegistration(w http.ResponseWriter, r *http.Request)
 		_ = render.Render(w, r, httperrors.BadRequest(err))
 		return
 	}
-	err = res.readerMan.RenewalRegistration(r.Context(), _id, 5, 0, 0)
+	err = res.readerMan.RenewalRegistration(r.Context(), _id, 5, 0, 0, userIdFromContext(r))
 	if err != nil {
 		_ = render.Render(w, r, httperrors.Internal(err))
 		return

@@ -40,5 +40,8 @@ func (res *Resource) backgrounds(w http.ResponseWriter, r *http.Request) {
 		_ = render.Render(w, r, httperrors.Internal(err))
 		return
 	}
-	render.JSON(w, r, background.Photo)
+	// TODO: фото типа карты теперь в MinIO (background.PhotoKey), не в БД как
+	// bytea - отдача самих байт требует похода в MinIO, не сделано в этом
+	// изменении. Пока отдаём только ключ.
+	render.JSON(w, r, background.PhotoKey)
 }

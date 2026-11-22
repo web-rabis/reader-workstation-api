@@ -42,16 +42,15 @@ func (r *CreateReaderRequest) Reader() (*reader.Reader, error) {
 	if err != nil {
 		return nil, err
 	}
+	birthDateYear := int32(birthDate.Year())
 	finalReader := &reader.Reader{
 		RegistrationDate: &now,
 		ReadersHall:      "",
-		Status:           "",
-		BranchId:         "0",
 		Iin:              r.Iin,
 		Firstname:        r.Firstname,
 		Middlename:       r.Middlename,
 		Lastname:         r.Lastname,
-		YearBirth:        int64(birthDate.Year()),
+		BirthDateYear:    &birthDateYear,
 		Address:          r.Address,
 		Email:            r.Email,
 		Phone:            r.Phone,
@@ -60,7 +59,6 @@ func (r *CreateReaderRequest) Reader() (*reader.Reader, error) {
 		Position:         r.Position,
 		Course:           r.Course,
 		Note:             "new-registration",
-		Department:       "*****",
 		BirthDate:        &birthDate,
 		TypeCard:         typeCardPtr(r.TypeCard),
 		Faculty:          dictPtr(r.Faculty),

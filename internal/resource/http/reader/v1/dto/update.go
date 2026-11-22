@@ -40,23 +40,24 @@ func (r *UpdateReaderRequest) Reader(reader_ *reader.Reader) (*reader.Reader, er
 	if err != nil {
 		return nil, err
 	}
+	birthDateYear := int32(birthDate.Year())
 	finalReader := &reader.Reader{
 		TicketNumber:       reader_.TicketNumber,
-		RFID:               reader_.RFID,
+		RFIDTag:            reader_.RFIDTag,
 		RegistrationDate:   reader_.RegistrationDate,
 		ReregistrationDate: reader_.ReregistrationDate,
 		LastVisitDate:      reader_.LastVisitDate,
-		DateCorrection:     reader_.DateCorrection,
+		CorrectionDate:     reader_.CorrectionDate,
 		ExpirationDate:     reader_.ExpirationDate,
 		Barcode:            r.BarCode,
 		ReadersHall:        r.ReadersHall,
-		Status:             reader_.Status,
+		LibraryId:          reader_.LibraryId,
 		BranchId:           reader_.BranchId,
 		Iin:                r.Iin,
 		Firstname:          r.Firstname,
 		Middlename:         r.Middlename,
 		Lastname:           r.Lastname,
-		YearBirth:          int64(birthDate.Year()),
+		BirthDateYear:      &birthDateYear,
 		Address:            r.Address,
 		Email:              r.Email,
 		Phone:              r.Phone,
@@ -65,8 +66,7 @@ func (r *UpdateReaderRequest) Reader(reader_ *reader.Reader) (*reader.Reader, er
 		Position:           r.Position,
 		Course:             r.Course,
 		Note:               reader_.Note,
-		PriznakUdal:        reader_.PriznakUdal,
-		Department:         reader_.Department,
+		Status:             status(r.Status, reader_.Status),
 		BirthDate:          &birthDate,
 
 		TypeCard:       typeCardPtr(r.TypeCard),
@@ -82,6 +82,16 @@ func (r *UpdateReaderRequest) Reader(reader_ *reader.Reader) (*reader.Reader, er
 	}
 	return finalReader, nil
 }
+
+// status - запрос может явно сменить статус (например, аннулировать
+// читателя через тот же update); если не указан - статус не трогаем.
+func status(requested, existing string) string {
+	if requested != "" {
+		return requested
+	}
+	return existing
+}
+
 func dictPtr(id *int64) *reader.Dictionary {
 	if id == nil || *id == 0 {
 		return nil

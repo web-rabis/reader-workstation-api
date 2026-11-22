@@ -7,5 +7,6 @@ type APIServer struct {
 	OrderConfig
 	EbookConfig
 	SsoConfig
+	StorageConfig
 	GeneralConfig
 }

@@ -55,7 +55,7 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, reader_ := range readers {
-		if reader_.Status != "rejected" {
+		if reader_.Status == "active" {
 			_ = render.Render(w, r, httperrors.Internal(errors.New("reader already exists")))
 			return
 		}
@@ -66,7 +66,7 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	ticketNumber, err := res.readerMan.Create(ctx, req, photoBytes)
+	ticketNumber, err := res.readerMan.Create(ctx, req, photoBytes, userIdFromContext(r))
 	if err != nil {
 		_ = render.Render(w, r, httperrors.Internal(err))
 		return

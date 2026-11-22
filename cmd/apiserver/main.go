@@ -21,15 +21,17 @@ import (
 	readerCli "github.com/web-rabis/reader-client"
 	readerClient "github.com/web-rabis/reader-client/client"
 	readerModel "github.com/web-rabis/reader-client/model"
+	storageminio "github.com/web-rabis/reader-workstation-api/internal/adapter/storage/minio"
 	"github.com/web-rabis/reader-workstation-api/internal/config"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/auth"
-	"github.com/web-rabis/reader-workstation-api/internal/manager/control"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/dictionary"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/ebook"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/eorder"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/reader"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/user"
+	"github.com/web-rabis/reader-workstation-api/internal/manager/visit"
 	"github.com/web-rabis/reader-workstation-api/internal/server/http"
+	"github.com/web-rabis/reader-workstation-api/internal/storage"
 	ssoCli "github.com/web-rabis/sso-client"
 	ssoClient "github.com/web-rabis/sso-client/client"
 	ssoModel "github.com/web-rabis/sso-client/model"
@@ -57,11 +59,25 @@ func main() {
 	}
 	defer closeGrpcClients(orderGrpcClient, ebookGrpcClient, readerGrpcClient, ssoGrpcClient)
 
-	authMan, userMan, dictMan, readerMan, orderMan, ebookMan, controlMan := setupManagers(opts, orderGrpcClient, ebookGrpcClient, readerGrpcClient, ssoGrpcClient)
+	photoStorage, err := storageminio.New(
+		opts.StorageConfig.Endpoint,
+		opts.StorageConfig.AccessKey,
+		opts.StorageConfig.SecretKey,
+		opts.StorageConfig.Bucket,
+		opts.StorageConfig.UseSSL,
+	)
+	if err != nil {
+		panic(err)
+	}
+	if err := photoStorage.EnsureBucket(appCtx); err != nil {
+		panic(err)
+	}
+
+	authMan, userMan, dictMan, readerMan, orderMan, ebookMan, visitMan := setupManagers(opts, orderGrpcClient, ebookGrpcClient, readerGrpcClient, ssoGrpcClient, photoStorage)
 	servers, serversCtx := errgroup.WithContext(appCtx)
 
 	servers.Go(func() error {
-		return http.Run(serversCtx, opts, authMan, dictMan, readerMan, orderMan, ebookMan, controlMan, userMan, version)
+		return http.Run(serversCtx, opts, authMan, dictMan, readerMan, orderMan, ebookMan, visitMan, userMan, version)
 	})
 
 	if err := servers.Wait(); err != nil {
@@ -147,17 +163,20 @@ func closeGrpcClients(orderGrpcClient orderClient.Base, ebookGrpcClient ebookCli
 		log.Printf("[WARN] failed to close sso grpc client: %v", err)
 	}
 }
-func setupManagers(opts *config.APIServer, orderGrpcClient orderClient.Base, ebookGrpcClient ebookClient.Base, readerGrpcClient readerClient.Base, ssoGrpcClient ssoClient.Base) (*auth.Manager, *user.Manager, dictionary.IManager, reader.IManager, eorder.IManager, ebook.IManager, control.IManager) {
-	return auth.NewAuthManager(
-			[]byte(opts.JWTKey),
-			time.Minute*time.Duration(opts.AccessTokenTTL),
-			time.Hour*time.Duration(opts.RefreshTokenTTL)),
-		user.NewUserManager(ssoGrpcClient.User()),
-		dictionary.NewManager(readerGrpcClient.DictionarySvc()),
-		reader.NewManager(readerGrpcClient.ReaderSvc()),
+func setupManagers(opts *config.APIServer, orderGrpcClient orderClient.Base, ebookGrpcClient ebookClient.Base, readerGrpcClient readerClient.Base, ssoGrpcClient ssoClient.Base, photoStorage storage.Store) (*auth.Manager, *user.Manager, dictionary.IManager, reader.IManager, eorder.IManager, ebook.IManager, visit.IManager) {
+	authMan := auth.NewAuthManager(
+		[]byte(opts.JWTKey),
+		time.Minute*time.Duration(opts.AccessTokenTTL),
+		time.Hour*time.Duration(opts.RefreshTokenTTL))
+	userMan := user.NewUserManager(ssoGrpcClient.User())
+	dictMan := dictionary.NewManager(readerGrpcClient.DictionarySvc())
+	readerMan := reader.NewManager(readerGrpcClient.ReaderSvc(), photoStorage)
+	orderMan := eorder.NewManager(orderGrpcClient.Order())
+	ebookMan := ebook.NewManager(ebookGrpcClient.EbookSvc())
+	// visit.Status оркестрирует reader/order/ebook (см.
+	// manager/visit.Manager.Status), поэтому менеджеру нужны их инстансы,
+	// а не только reader-client.VisitService.
+	visitMan := visit.NewManager(readerGrpcClient.VisitSvc(), readerMan, orderMan, ebookMan)
 
-		eorder.NewManager(orderGrpcClient.Order()),
-		ebook.NewManager(ebookGrpcClient.EbookSvc()),
-		control.NewManager(readerGrpcClient.ControlSvc())
-
+	return authMan, userMan, dictMan, readerMan, orderMan, ebookMan, visitMan
 }

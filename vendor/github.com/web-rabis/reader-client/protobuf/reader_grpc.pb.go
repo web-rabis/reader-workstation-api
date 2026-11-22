@@ -20,18 +20,17 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ReaderSvc_ReaderByTicketNumber_FullMethodName      = "/reader.ReaderSvc/ReaderByTicketNumber"
-	ReaderSvc_ReaderByBarcode_FullMethodName           = "/reader.ReaderSvc/ReaderByBarcode"
-	ReaderSvc_ReaderList_FullMethodName                = "/reader.ReaderSvc/ReaderList"
-	ReaderSvc_ReaderRegistration_FullMethodName        = "/reader.ReaderSvc/ReaderRegistration"
-	ReaderSvc_ReaderCreate_FullMethodName              = "/reader.ReaderSvc/ReaderCreate"
-	ReaderSvc_ReaderUpdate_FullMethodName              = "/reader.ReaderSvc/ReaderUpdate"
-	ReaderSvc_ReaderDelete_FullMethodName              = "/reader.ReaderSvc/ReaderDelete"
-	ReaderSvc_ReaderApprove_FullMethodName             = "/reader.ReaderSvc/ReaderApprove"
-	ReaderSvc_ReaderReject_FullMethodName              = "/reader.ReaderSvc/ReaderReject"
-	ReaderSvc_ReaderRenewalRegistration_FullMethodName = "/reader.ReaderSvc/ReaderRenewalRegistration"
-	ReaderSvc_ReaderPhotoByTicketNumber_FullMethodName = "/reader.ReaderSvc/ReaderPhotoByTicketNumber"
-	ReaderSvc_ReaderUploadPhoto_FullMethodName         = "/reader.ReaderSvc/ReaderUploadPhoto"
+	ReaderSvc_ReaderByTicketNumber_FullMethodName       = "/reader.ReaderSvc/ReaderByTicketNumber"
+	ReaderSvc_ReaderByGlobalTicketNumber_FullMethodName = "/reader.ReaderSvc/ReaderByGlobalTicketNumber"
+	ReaderSvc_ReaderByBarcode_FullMethodName            = "/reader.ReaderSvc/ReaderByBarcode"
+	ReaderSvc_ReaderList_FullMethodName                 = "/reader.ReaderSvc/ReaderList"
+	ReaderSvc_ReaderRegistration_FullMethodName         = "/reader.ReaderSvc/ReaderRegistration"
+	ReaderSvc_ReaderCreate_FullMethodName               = "/reader.ReaderSvc/ReaderCreate"
+	ReaderSvc_ReaderUpdate_FullMethodName               = "/reader.ReaderSvc/ReaderUpdate"
+	ReaderSvc_ReaderDelete_FullMethodName               = "/reader.ReaderSvc/ReaderDelete"
+	ReaderSvc_ReaderApprove_FullMethodName              = "/reader.ReaderSvc/ReaderApprove"
+	ReaderSvc_ReaderReject_FullMethodName               = "/reader.ReaderSvc/ReaderReject"
+	ReaderSvc_ReaderRenewalRegistration_FullMethodName  = "/reader.ReaderSvc/ReaderRenewalRegistration"
 )
 
 // ReaderSvcClient is the client API for ReaderSvc service.
@@ -39,6 +38,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type ReaderSvcClient interface {
 	ReaderByTicketNumber(ctx context.Context, in *ByTicketNumberRequest, opts ...grpc.CallOption) (*Reader, error)
+	ReaderByGlobalTicketNumber(ctx context.Context, in *ByGlobalTicketNumberRequest, opts ...grpc.CallOption) (*Reader, error)
 	ReaderByBarcode(ctx context.Context, in *ByBarcodeRequest, opts ...grpc.CallOption) (*Reader, error)
 	ReaderList(ctx context.Context, in *ReaderListRequest, opts ...grpc.CallOption) (*ReaderListResponse, error)
 	ReaderRegistration(ctx context.Context, in *ReaderRegistrationRequest, opts ...grpc.CallOption) (*ReaderRegistrationResponse, error)
@@ -48,8 +48,6 @@ type ReaderSvcClient interface {
 	ReaderApprove(ctx context.Context, in *ReaderApproveRequest, opts ...grpc.CallOption) (*ReaderApproveResponse, error)
 	ReaderReject(ctx context.Context, in *ReaderRejectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ReaderRenewalRegistration(ctx context.Context, in *ReaderRenewalRegistrationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	ReaderPhotoByTicketNumber(ctx context.Context, in *ByTicketNumberRequest, opts ...grpc.CallOption) (*ReaderPhotoByTicketNumberResponse, error)
-	ReaderUploadPhoto(ctx context.Context, in *ReaderUploadPhotoRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type readerSvcClient struct {
@@ -64,6 +62,16 @@ func (c *readerSvcClient) ReaderByTicketNumber(ctx context.Context, in *ByTicket
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Reader)
 	err := c.cc.Invoke(ctx, ReaderSvc_ReaderByTicketNumber_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *readerSvcClient) ReaderByGlobalTicketNumber(ctx context.Context, in *ByGlobalTicketNumberRequest, opts ...grpc.CallOption) (*Reader, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Reader)
+	err := c.cc.Invoke(ctx, ReaderSvc_ReaderByGlobalTicketNumber_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -160,31 +168,12 @@ func (c *readerSvcClient) ReaderRenewalRegistration(ctx context.Context, in *Rea
 	return out, nil
 }
 
-func (c *readerSvcClient) ReaderPhotoByTicketNumber(ctx context.Context, in *ByTicketNumberRequest, opts ...grpc.CallOption) (*ReaderPhotoByTicketNumberResponse, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ReaderPhotoByTicketNumberResponse)
-	err := c.cc.Invoke(ctx, ReaderSvc_ReaderPhotoByTicketNumber_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *readerSvcClient) ReaderUploadPhoto(ctx context.Context, in *ReaderUploadPhotoRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, ReaderSvc_ReaderUploadPhoto_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // ReaderSvcServer is the server API for ReaderSvc service.
 // All implementations must embed UnimplementedReaderSvcServer
 // for forward compatibility.
 type ReaderSvcServer interface {
 	ReaderByTicketNumber(context.Context, *ByTicketNumberRequest) (*Reader, error)
+	ReaderByGlobalTicketNumber(context.Context, *ByGlobalTicketNumberRequest) (*Reader, error)
 	ReaderByBarcode(context.Context, *ByBarcodeRequest) (*Reader, error)
 	ReaderList(context.Context, *ReaderListRequest) (*ReaderListResponse, error)
 	ReaderRegistration(context.Context, *ReaderRegistrationRequest) (*ReaderRegistrationResponse, error)
@@ -194,8 +183,6 @@ type ReaderSvcServer interface {
 	ReaderApprove(context.Context, *ReaderApproveRequest) (*ReaderApproveResponse, error)
 	ReaderReject(context.Context, *ReaderRejectRequest) (*emptypb.Empty, error)
 	ReaderRenewalRegistration(context.Context, *ReaderRenewalRegistrationRequest) (*emptypb.Empty, error)
-	ReaderPhotoByTicketNumber(context.Context, *ByTicketNumberRequest) (*ReaderPhotoByTicketNumberResponse, error)
-	ReaderUploadPhoto(context.Context, *ReaderUploadPhotoRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedReaderSvcServer()
 }
 
@@ -208,6 +195,9 @@ type UnimplementedReaderSvcServer struct{}
 
 func (UnimplementedReaderSvcServer) ReaderByTicketNumber(context.Context, *ByTicketNumberRequest) (*Reader, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReaderByTicketNumber not implemented")
+}
+func (UnimplementedReaderSvcServer) ReaderByGlobalTicketNumber(context.Context, *ByGlobalTicketNumberRequest) (*Reader, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReaderByGlobalTicketNumber not implemented")
 }
 func (UnimplementedReaderSvcServer) ReaderByBarcode(context.Context, *ByBarcodeRequest) (*Reader, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReaderByBarcode not implemented")
@@ -235,12 +225,6 @@ func (UnimplementedReaderSvcServer) ReaderReject(context.Context, *ReaderRejectR
 }
 func (UnimplementedReaderSvcServer) ReaderRenewalRegistration(context.Context, *ReaderRenewalRegistrationRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReaderRenewalRegistration not implemented")
-}
-func (UnimplementedReaderSvcServer) ReaderPhotoByTicketNumber(context.Context, *ByTicketNumberRequest) (*ReaderPhotoByTicketNumberResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReaderPhotoByTicketNumber not implemented")
-}
-func (UnimplementedReaderSvcServer) ReaderUploadPhoto(context.Context, *ReaderUploadPhotoRequest) (*emptypb.Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method ReaderUploadPhoto not implemented")
 }
 func (UnimplementedReaderSvcServer) mustEmbedUnimplementedReaderSvcServer() {}
 func (UnimplementedReaderSvcServer) testEmbeddedByValue()                   {}
@@ -277,6 +261,24 @@ func _ReaderSvc_ReaderByTicketNumber_Handler(srv interface{}, ctx context.Contex
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ReaderSvcServer).ReaderByTicketNumber(ctx, req.(*ByTicketNumberRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ReaderSvc_ReaderByGlobalTicketNumber_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ByGlobalTicketNumberRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ReaderSvcServer).ReaderByGlobalTicketNumber(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ReaderSvc_ReaderByGlobalTicketNumber_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ReaderSvcServer).ReaderByGlobalTicketNumber(ctx, req.(*ByGlobalTicketNumberRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -443,42 +445,6 @@ func _ReaderSvc_ReaderRenewalRegistration_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ReaderSvc_ReaderPhotoByTicketNumber_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ByTicketNumberRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ReaderSvcServer).ReaderPhotoByTicketNumber(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ReaderSvc_ReaderPhotoByTicketNumber_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ReaderSvcServer).ReaderPhotoByTicketNumber(ctx, req.(*ByTicketNumberRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _ReaderSvc_ReaderUploadPhoto_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ReaderUploadPhotoRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ReaderSvcServer).ReaderUploadPhoto(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ReaderSvc_ReaderUploadPhoto_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ReaderSvcServer).ReaderUploadPhoto(ctx, req.(*ReaderUploadPhotoRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // ReaderSvc_ServiceDesc is the grpc.ServiceDesc for ReaderSvc service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -489,6 +455,10 @@ var ReaderSvc_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ReaderByTicketNumber",
 			Handler:    _ReaderSvc_ReaderByTicketNumber_Handler,
+		},
+		{
+			MethodName: "ReaderByGlobalTicketNumber",
+			Handler:    _ReaderSvc_ReaderByGlobalTicketNumber_Handler,
 		},
 		{
 			MethodName: "ReaderByBarcode",
@@ -526,191 +496,183 @@ var ReaderSvc_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "ReaderRenewalRegistration",
 			Handler:    _ReaderSvc_ReaderRenewalRegistration_Handler,
 		},
-		{
-			MethodName: "ReaderPhotoByTicketNumber",
-			Handler:    _ReaderSvc_ReaderPhotoByTicketNumber_Handler,
-		},
-		{
-			MethodName: "ReaderUploadPhoto",
-			Handler:    _ReaderSvc_ReaderUploadPhoto_Handler,
-		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "protobuf/reader.proto",
 }
 
 const (
-	ControlSvc_ControlCheckIn_FullMethodName  = "/reader.ControlSvc/ControlCheckIn"
-	ControlSvc_ControlCheckOut_FullMethodName = "/reader.ControlSvc/ControlCheckOut"
-	ControlSvc_ControlList_FullMethodName     = "/reader.ControlSvc/ControlList"
+	VisitSvc_VisitCheckIn_FullMethodName  = "/reader.VisitSvc/VisitCheckIn"
+	VisitSvc_VisitCheckOut_FullMethodName = "/reader.VisitSvc/VisitCheckOut"
+	VisitSvc_VisitList_FullMethodName     = "/reader.VisitSvc/VisitList"
 )
 
-// ControlSvcClient is the client API for ControlSvc service.
+// VisitSvcClient is the client API for VisitSvc service.
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
-type ControlSvcClient interface {
-	ControlCheckIn(ctx context.Context, in *ControlCheckInRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	ControlCheckOut(ctx context.Context, in *ControlCheckOutRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
-	ControlList(ctx context.Context, in *ControlListRequest, opts ...grpc.CallOption) (*ControlListResponse, error)
+type VisitSvcClient interface {
+	VisitCheckIn(ctx context.Context, in *VisitCheckInRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	VisitCheckOut(ctx context.Context, in *VisitCheckOutRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	VisitList(ctx context.Context, in *VisitListRequest, opts ...grpc.CallOption) (*VisitListResponse, error)
 }
 
-type controlSvcClient struct {
+type visitSvcClient struct {
 	cc grpc.ClientConnInterface
 }
 
-func NewControlSvcClient(cc grpc.ClientConnInterface) ControlSvcClient {
-	return &controlSvcClient{cc}
+func NewVisitSvcClient(cc grpc.ClientConnInterface) VisitSvcClient {
+	return &visitSvcClient{cc}
 }
 
-func (c *controlSvcClient) ControlCheckIn(ctx context.Context, in *ControlCheckInRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *visitSvcClient) VisitCheckIn(ctx context.Context, in *VisitCheckInRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, ControlSvc_ControlCheckIn_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, VisitSvc_VisitCheckIn_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *controlSvcClient) ControlCheckOut(ctx context.Context, in *ControlCheckOutRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *visitSvcClient) VisitCheckOut(ctx context.Context, in *VisitCheckOutRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(emptypb.Empty)
-	err := c.cc.Invoke(ctx, ControlSvc_ControlCheckOut_FullMethodName, in, out, cOpts...)
+	err := c.cc.Invoke(ctx, VisitSvc_VisitCheckOut_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-func (c *controlSvcClient) ControlList(ctx context.Context, in *ControlListRequest, opts ...grpc.CallOption) (*ControlListResponse, error) {
+func (c *visitSvcClient) VisitList(ctx context.Context, in *VisitListRequest, opts ...grpc.CallOption) (*VisitListResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ControlListResponse)
-	err := c.cc.Invoke(ctx, ControlSvc_ControlList_FullMethodName, in, out, cOpts...)
+	out := new(VisitListResponse)
+	err := c.cc.Invoke(ctx, VisitSvc_VisitList_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
 	return out, nil
 }
 
-// ControlSvcServer is the server API for ControlSvc service.
-// All implementations must embed UnimplementedControlSvcServer
+// VisitSvcServer is the server API for VisitSvc service.
+// All implementations must embed UnimplementedVisitSvcServer
 // for forward compatibility.
-type ControlSvcServer interface {
-	ControlCheckIn(context.Context, *ControlCheckInRequest) (*emptypb.Empty, error)
-	ControlCheckOut(context.Context, *ControlCheckOutRequest) (*emptypb.Empty, error)
-	ControlList(context.Context, *ControlListRequest) (*ControlListResponse, error)
-	mustEmbedUnimplementedControlSvcServer()
+type VisitSvcServer interface {
+	VisitCheckIn(context.Context, *VisitCheckInRequest) (*emptypb.Empty, error)
+	VisitCheckOut(context.Context, *VisitCheckOutRequest) (*emptypb.Empty, error)
+	VisitList(context.Context, *VisitListRequest) (*VisitListResponse, error)
+	mustEmbedUnimplementedVisitSvcServer()
 }
 
-// UnimplementedControlSvcServer must be embedded to have
+// UnimplementedVisitSvcServer must be embedded to have
 // forward compatible implementations.
 //
 // NOTE: this should be embedded by value instead of pointer to avoid a nil
 // pointer dereference when methods are called.
-type UnimplementedControlSvcServer struct{}
+type UnimplementedVisitSvcServer struct{}
 
-func (UnimplementedControlSvcServer) ControlCheckIn(context.Context, *ControlCheckInRequest) (*emptypb.Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method ControlCheckIn not implemented")
+func (UnimplementedVisitSvcServer) VisitCheckIn(context.Context, *VisitCheckInRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method VisitCheckIn not implemented")
 }
-func (UnimplementedControlSvcServer) ControlCheckOut(context.Context, *ControlCheckOutRequest) (*emptypb.Empty, error) {
-	return nil, status.Error(codes.Unimplemented, "method ControlCheckOut not implemented")
+func (UnimplementedVisitSvcServer) VisitCheckOut(context.Context, *VisitCheckOutRequest) (*emptypb.Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method VisitCheckOut not implemented")
 }
-func (UnimplementedControlSvcServer) ControlList(context.Context, *ControlListRequest) (*ControlListResponse, error) {
-	return nil, status.Error(codes.Unimplemented, "method ControlList not implemented")
+func (UnimplementedVisitSvcServer) VisitList(context.Context, *VisitListRequest) (*VisitListResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VisitList not implemented")
 }
-func (UnimplementedControlSvcServer) mustEmbedUnimplementedControlSvcServer() {}
-func (UnimplementedControlSvcServer) testEmbeddedByValue()                    {}
+func (UnimplementedVisitSvcServer) mustEmbedUnimplementedVisitSvcServer() {}
+func (UnimplementedVisitSvcServer) testEmbeddedByValue()                  {}
 
-// UnsafeControlSvcServer may be embedded to opt out of forward compatibility for this service.
-// Use of this interface is not recommended, as added methods to ControlSvcServer will
+// UnsafeVisitSvcServer may be embedded to opt out of forward compatibility for this service.
+// Use of this interface is not recommended, as added methods to VisitSvcServer will
 // result in compilation errors.
-type UnsafeControlSvcServer interface {
-	mustEmbedUnimplementedControlSvcServer()
+type UnsafeVisitSvcServer interface {
+	mustEmbedUnimplementedVisitSvcServer()
 }
 
-func RegisterControlSvcServer(s grpc.ServiceRegistrar, srv ControlSvcServer) {
-	// If the following call panics, it indicates UnimplementedControlSvcServer was
+func RegisterVisitSvcServer(s grpc.ServiceRegistrar, srv VisitSvcServer) {
+	// If the following call panics, it indicates UnimplementedVisitSvcServer was
 	// embedded by pointer and is nil.  This will cause panics if an
 	// unimplemented method is ever invoked, so we test this at initialization
 	// time to prevent it from happening at runtime later due to I/O.
 	if t, ok := srv.(interface{ testEmbeddedByValue() }); ok {
 		t.testEmbeddedByValue()
 	}
-	s.RegisterService(&ControlSvc_ServiceDesc, srv)
+	s.RegisterService(&VisitSvc_ServiceDesc, srv)
 }
 
-func _ControlSvc_ControlCheckIn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ControlCheckInRequest)
+func _VisitSvc_VisitCheckIn_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VisitCheckInRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ControlSvcServer).ControlCheckIn(ctx, in)
+		return srv.(VisitSvcServer).VisitCheckIn(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ControlSvc_ControlCheckIn_FullMethodName,
+		FullMethod: VisitSvc_VisitCheckIn_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ControlSvcServer).ControlCheckIn(ctx, req.(*ControlCheckInRequest))
+		return srv.(VisitSvcServer).VisitCheckIn(ctx, req.(*VisitCheckInRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ControlSvc_ControlCheckOut_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ControlCheckOutRequest)
+func _VisitSvc_VisitCheckOut_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VisitCheckOutRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ControlSvcServer).ControlCheckOut(ctx, in)
+		return srv.(VisitSvcServer).VisitCheckOut(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ControlSvc_ControlCheckOut_FullMethodName,
+		FullMethod: VisitSvc_VisitCheckOut_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ControlSvcServer).ControlCheckOut(ctx, req.(*ControlCheckOutRequest))
+		return srv.(VisitSvcServer).VisitCheckOut(ctx, req.(*VisitCheckOutRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ControlSvc_ControlList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(ControlListRequest)
+func _VisitSvc_VisitList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(VisitListRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ControlSvcServer).ControlList(ctx, in)
+		return srv.(VisitSvcServer).VisitList(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ControlSvc_ControlList_FullMethodName,
+		FullMethod: VisitSvc_VisitList_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ControlSvcServer).ControlList(ctx, req.(*ControlListRequest))
+		return srv.(VisitSvcServer).VisitList(ctx, req.(*VisitListRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
 
-// ControlSvc_ServiceDesc is the grpc.ServiceDesc for ControlSvc service.
+// VisitSvc_ServiceDesc is the grpc.ServiceDesc for VisitSvc service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
-var ControlSvc_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "reader.ControlSvc",
-	HandlerType: (*ControlSvcServer)(nil),
+var VisitSvc_ServiceDesc = grpc.ServiceDesc{
+	ServiceName: "reader.VisitSvc",
+	HandlerType: (*VisitSvcServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{
-			MethodName: "ControlCheckIn",
-			Handler:    _ControlSvc_ControlCheckIn_Handler,
+			MethodName: "VisitCheckIn",
+			Handler:    _VisitSvc_VisitCheckIn_Handler,
 		},
 		{
-			MethodName: "ControlCheckOut",
-			Handler:    _ControlSvc_ControlCheckOut_Handler,
+			MethodName: "VisitCheckOut",
+			Handler:    _VisitSvc_VisitCheckOut_Handler,
 		},
 		{
-			MethodName: "ControlList",
-			Handler:    _ControlSvc_ControlList_Handler,
+			MethodName: "VisitList",
+			Handler:    _VisitSvc_VisitList_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

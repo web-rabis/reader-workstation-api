@@ -16,16 +16,16 @@ import (
 // @Accept json
 // @Produce json
 // @Tags Reader
-// @Param id path int true "Reader Ticket Number"
+// @Param ticketNumber path int true "Reader Ticket Number"
 // @Success 200 {string} string "OK"
 // @Failure 400 {object} httperrors.Response
 // @Failure 401 {object} httperrors.Response
 // @Failure 403 {object} httperrors.Response
 // @Failure 404 {object} httperrors.Response
 // @Failure 500 {object} httperrors.Response
-// @Router /api/v1/reader/{id}/reject [put]
+// @Router /api/v1/reader/{ticketNumber}/reject [put]
 func (res *Resource) reject(w http.ResponseWriter, r *http.Request) {
-	id := chi.URLParam(r, "id")
+	id := chi.URLParam(r, "ticketNumber")
 	if id == "" {
 		_ = render.Render(w, r, httperrors.BadRequest(errors.New("id is required")))
 		return
@@ -35,7 +35,7 @@ func (res *Resource) reject(w http.ResponseWriter, r *http.Request) {
 		_ = render.Render(w, r, httperrors.BadRequest(err))
 		return
 	}
-	err = res.readerMan.Reject(r.Context(), _id)
+	err = res.readerMan.Reject(r.Context(), _id, userIdFromContext(r))
 	if err != nil {
 		_ = render.Render(w, r, httperrors.BadRequest(err))
 		return

@@ -8,19 +8,27 @@ import (
 )
 
 type ReaderFilter struct {
-	Status             string
 	Query              string
 	Iin                string
 	ExpirationDateLow  *time.Time
 	ExpirationDateHigh *time.Time
 	IsEmployee         *bool
+	// "" - все, кроме "deleted"; конкретное значение ("pending" и т.д.) -
+	// сузить до него одного.
+	Status string
 }
-type ControlFilter struct {
-	VisitDateLow   *time.Time
-	VisitDateHigh  *time.Time
-	ExitDateLow    *time.Time
-	ExitDateHigh   *time.Time
-	ExitDateIsNull *bool
+
+// VisitFilter - названия полей совпадают с internal/model/visit.Filter
+// в reader-сервисе (CheckedInAt.../CheckedOutAt.../OpenOnly); TicketNumber -
+// локальный номер читателя (как и везде на wire), резолвится в reader_id
+// на стороне reader-resource (см. VisitList в reader).
+type VisitFilter struct {
+	CheckedInAtLow   *time.Time
+	CheckedInAtHigh  *time.Time
+	CheckedOutAtLow  *time.Time
+	CheckedOutAtHigh *time.Time
+	OpenOnly         *bool
+	TicketNumber     *int64
 }
 
 func (f *ReaderFilter) ToProto() *protobuf.ReaderFilter {
@@ -36,40 +44,41 @@ func (f *ReaderFilter) ToProto() *protobuf.ReaderFilter {
 		expirationDateHigh = timestamppb.New(*f.ExpirationDateHigh)
 	}
 	return &protobuf.ReaderFilter{
-		Status:             f.Status,
 		Query:              f.Query,
 		Iin:                f.Iin,
 		ExpirationDateLow:  expirationDateLow,
 		ExpirationDateHigh: expirationDateHigh,
 		IsEmployee:         f.IsEmployee,
+		Status:             f.Status,
 	}
 }
 
-func (f *ControlFilter) ToProto() *protobuf.ControlFilter {
+func (f *VisitFilter) ToProto() *protobuf.VisitFilter {
 	if f == nil {
 		return nil
 	}
-	var visitDateLow *timestamppb.Timestamp
-	if f.VisitDateLow != nil {
-		visitDateLow = timestamppb.New(*f.VisitDateLow)
+	var checkedInAtLow *timestamppb.Timestamp
+	if f.CheckedInAtLow != nil {
+		checkedInAtLow = timestamppb.New(*f.CheckedInAtLow)
 	}
-	var visitDateHigh *timestamppb.Timestamp
-	if f.VisitDateHigh != nil {
-		visitDateHigh = timestamppb.New(*f.VisitDateHigh)
+	var checkedInAtHigh *timestamppb.Timestamp
+	if f.CheckedInAtHigh != nil {
+		checkedInAtHigh = timestamppb.New(*f.CheckedInAtHigh)
 	}
-	var exitDateLow *timestamppb.Timestamp
-	if f.ExitDateLow != nil {
-		exitDateLow = timestamppb.New(*f.ExitDateLow)
+	var checkedOutAtLow *timestamppb.Timestamp
+	if f.CheckedOutAtLow != nil {
+		checkedOutAtLow = timestamppb.New(*f.CheckedOutAtLow)
 	}
-	var exitDateHigh *timestamppb.Timestamp
-	if f.ExitDateHigh != nil {
-		exitDateHigh = timestamppb.New(*f.ExitDateHigh)
+	var checkedOutAtHigh *timestamppb.Timestamp
+	if f.CheckedOutAtHigh != nil {
+		checkedOutAtHigh = timestamppb.New(*f.CheckedOutAtHigh)
 	}
-	return &protobuf.ControlFilter{
-		VisitDateLow:   visitDateLow,
-		VisitDateHigh:  visitDateHigh,
-		ExitDateLow:    exitDateLow,
-		ExitDateHigh:   exitDateHigh,
-		ExitDateIsNull: f.ExitDateIsNull,
+	return &protobuf.VisitFilter{
+		CheckedInAtLow:   checkedInAtLow,
+		CheckedInAtHigh:  checkedInAtHigh,
+		CheckedOutAtLow:  checkedOutAtLow,
+		CheckedOutAtHigh: checkedOutAtHigh,
+		OpenOnly:         f.OpenOnly,
+		TicketNumber:     f.TicketNumber,
 	}
 }
