@@ -19,7 +19,7 @@ services:
       - READER_GRPC_ADDRESS=nlrk-reader-v2:8906
       - ORDER_GRPC_ADDRESS=nlrk-order:8909
       - EBOOK_GRPC_ADDRESS=nlrk-ebook:8911
-      - SSO_GRPC_ADDRESS=nlrk-sso:8908
+      - SSO_GRPC_ADDRESS=nlrk-sso-v2:8908
       - STORAGE_ENDPOINT=192.168.7.175:9000
       - STORAGE_ACCESS_KEY=library-admin
       - STORAGE_SECRET_KEY=bbe7ed01dc28a2019e9e82b88001fffd255b6caf00538eee1553a08a616fc1ee
