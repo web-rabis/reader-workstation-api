@@ -41,6 +41,7 @@ func (res *Resource) Routes() chi.Router {
 		r.Use(auth.NewUserAccessCtx(res.authMan.JWTKey()).ChiMiddleware)
 		r.Get("/", res.list)
 		r.Get("/global/{globalTicketNumber}", res.byGlobalTicketNumber)
+		r.Get("/photo/{photoKey}", res.photoByKey)
 		r.Get("/{ticketNumber}", res.byTicketNumber)
 		r.Get("/{ticketNumber}/photo", res.photo)
 		r.Put("/{ticketNumber}/photo/rotate90", res.photoRotate90)
@@ -54,6 +55,17 @@ func (res *Resource) Routes() chi.Router {
 	})
 
 	return r
+}
+
+// sizeParam парсит необязательные query-параметры width/height. Если не
+// переданы (или некорректны) - возвращает 0, что для utils.ResizePhoto
+// означает "не изменять соответствующий размер".
+func sizeParam(r *http.Request, name string) int {
+	v, err := strconv.Atoi(r.URL.Query().Get(name))
+	if err != nil {
+		return 0
+	}
+	return v
 }
 
 func PagingParse(r *http.Request) (*readerModel.Paging, error) {

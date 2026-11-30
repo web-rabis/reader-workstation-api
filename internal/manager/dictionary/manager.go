@@ -2,10 +2,14 @@ package dictionary
 
 import (
 	"context"
+	"errors"
 
 	readerClient "github.com/web-rabis/reader-client/client"
 	readerModel "github.com/web-rabis/reader-client/model"
+	"github.com/web-rabis/reader-workstation-api/internal/storage"
 )
+
+var ErrPhotoNotFound = errors.New("type card has no such photo")
 
 type IManager interface {
 	AcademicDegreeList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error)
@@ -18,14 +22,21 @@ type IManager interface {
 	SpecialityList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error)
 	TypeCardList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.TypeCard, error)
 	TypeCardById(ctx context.Context, id int64) (*readerModel.TypeCard, error)
+	// TypeCardPhotoByKey отдаёт фото типа карты (или его титульное фото) по
+	// ключу в Store - вызывающая сторона уже знает PhotoKey/TitlePhotoKey,
+	// например из ранее полученного TypeCard, и сама решает, какой из двух
+	// передать.
+	TypeCardPhotoByKey(ctx context.Context, photoKey string) ([]byte, error)
 }
 type Manager struct {
 	dictClient readerClient.DictionaryService
+	storage    storage.Store
 }
 
-func NewManager(dictClient readerClient.DictionaryService) *Manager {
+func NewManager(dictClient readerClient.DictionaryService, store storage.Store) *Manager {
 	return &Manager{
 		dictClient: dictClient,
+		storage:    store,
 	}
 }
 
@@ -58,4 +69,10 @@ func (m *Manager) TypeCardList(ctx context.Context, paging *readerModel.Paging) 
 }
 func (m *Manager) TypeCardById(ctx context.Context, id int64) (*readerModel.TypeCard, error) {
 	return m.dictClient.TypeCardById(ctx, id)
+}
+func (m *Manager) TypeCardPhotoByKey(ctx context.Context, photoKey string) ([]byte, error) {
+	if photoKey == "" {
+		return nil, ErrPhotoNotFound
+	}
+	return m.storage.Download(ctx, photoKey)
 }

@@ -43,7 +43,11 @@ type StorageConfig struct {
 	AccessKey string `long:"storage-access-key" env:"STORAGE_ACCESS_KEY" description:"MinIO/S3 access key" required:"false" default:""`
 	SecretKey string `long:"storage-secret-key" env:"STORAGE_SECRET_KEY" description:"MinIO/S3 secret key" required:"false" default:""`
 	Bucket    string `long:"storage-bucket" env:"STORAGE_BUCKET" description:"MinIO/S3 bucket for reader photos" required:"false" default:"reader-photos"`
-	UseSSL    bool   `long:"storage-use-ssl" env:"STORAGE_USE_SSL" description:"use TLS for MinIO/S3 connection"`
+	// TypeCardBucket - отдельный бакет для фото типов карт (TypeCard.PhotoKey/
+	// TitlePhotoKey), ведётся не этим сервисом (см. MinIO консоль), поэтому
+	// отдельно от Bucket с фото читателей.
+	TypeCardBucket string `long:"storage-type-card-bucket" env:"STORAGE_TYPE_CARD_BUCKET" description:"MinIO/S3 bucket for type card photos" required:"false" default:"type-card-photos"`
+	UseSSL         bool   `long:"storage-use-ssl" env:"STORAGE_USE_SSL" description:"use TLS for MinIO/S3 connection"`
 }
 
 func Parse(c interface{}) interface{} {

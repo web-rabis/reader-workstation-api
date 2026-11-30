@@ -66,6 +66,38 @@ func ResizeImage(inputBase64 string, maxWidth, maxHeight int, mode ResizeMode, q
 	return buf.Bytes(), nil
 }
 
+// ResizePhoto подгоняет фото под width x height с сохранением пропорций
+// (вписывает в рамку, не обрезая). Если оба размера не заданы (<=0),
+// возвращает фото как есть - без декодирования/перекодирования. Если задан
+// только один из размеров, второй вычисляется пропорционально.
+func ResizePhoto(photo []byte, width, height int) ([]byte, error) {
+	if width <= 0 && height <= 0 {
+		return photo, nil
+	}
+
+	img, _, err := image.Decode(bytes.NewReader(photo))
+	if err != nil {
+		return nil, err
+	}
+
+	var resized image.Image
+	switch {
+	case width > 0 && height > 0:
+		resized = imaging.Fit(img, width, height, imaging.Lanczos)
+	case width > 0:
+		resized = imaging.Resize(img, width, 0, imaging.Lanczos)
+	default:
+		resized = imaging.Resize(img, 0, height, imaging.Lanczos)
+	}
+
+	var buf bytes.Buffer
+	if err := jpeg.Encode(&buf, resized, &jpeg.Options{Quality: 90}); err != nil {
+		return nil, err
+	}
+
+	return buf.Bytes(), nil
+}
+
 func RotateImage90(photo []byte) ([]byte, error) {
 	// Декодируем картинку
 	img, _, err := image.Decode(bytes.NewReader(photo))

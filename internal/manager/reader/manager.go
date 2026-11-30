@@ -33,6 +33,10 @@ type IManager interface {
 	Update(ctx context.Context, reader *readerModel.Reader, photo []byte, userId int64) error
 	Delete(ctx context.Context, ticketNumber, userId int64) error
 	PhotoById(ctx context.Context, ticketNumber int64) ([]byte, error)
+	// PhotoByKey отдаёт фото напрямую по ключу в Store, без похода в
+	// reader-service за читателем (вызывающая сторона уже знает PhotoKey,
+	// например из ранее полученного Reader).
+	PhotoByKey(ctx context.Context, photoKey string) ([]byte, error)
 	UploadPhoto(ctx context.Context, ticketNumber int64, photo []byte, userId int64) error
 	Approve(ctx context.Context, ticketNumber, userId int64) (*readerModel.ReaderApproveResult, error)
 	Reject(ctx context.Context, ticketNumber, userId int64) error
@@ -101,6 +105,13 @@ func (m *Manager) PhotoById(ctx context.Context, ticketNumber int64) ([]byte, er
 		return nil, ErrPhotoNotFound
 	}
 	return m.storage.Download(ctx, reader_.PhotoKey)
+}
+
+func (m *Manager) PhotoByKey(ctx context.Context, photoKey string) ([]byte, error) {
+	if photoKey == "" {
+		return nil, ErrPhotoNotFound
+	}
+	return m.storage.Download(ctx, photoKey)
 }
 
 // UploadPhoto - используется для поворота уже загруженного фото (см.
