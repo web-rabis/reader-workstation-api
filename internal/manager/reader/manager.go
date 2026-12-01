@@ -3,6 +3,7 @@ package reader
 import (
 	"context"
 	"errors"
+	"log"
 
 	"github.com/google/uuid"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/auth"
@@ -44,12 +45,13 @@ type IManager interface {
 }
 
 type Manager struct {
-	cl      readerClient.ReaderService
-	storage storage.Store
+	cl             readerClient.ReaderService
+	storage        storage.Store
+	pendingStorage storage.Store
 }
 
-func NewManager(cl readerClient.ReaderService, store storage.Store) *Manager {
-	return &Manager{cl: cl, storage: store}
+func NewManager(cl readerClient.ReaderService, store, pendingStore storage.Store) *Manager {
+	return &Manager{cl: cl, storage: store, pendingStorage: pendingStore}
 }
 
 func (m *Manager) List(ctx context.Context, filter *readerModel.ReaderFilter, paging *readerModel.Paging) (int64, []*readerModel.Reader, error) {
@@ -104,14 +106,26 @@ func (m *Manager) PhotoById(ctx context.Context, ticketNumber int64) ([]byte, er
 	if reader_.PhotoKey == "" {
 		return nil, ErrPhotoNotFound
 	}
-	return m.storage.Download(ctx, reader_.PhotoKey)
+	return m.photoByKey(ctx, reader_.PhotoKey)
 }
 
 func (m *Manager) PhotoByKey(ctx context.Context, photoKey string) ([]byte, error) {
 	if photoKey == "" {
 		return nil, ErrPhotoNotFound
 	}
-	return m.storage.Download(ctx, photoKey)
+	return m.photoByKey(ctx, photoKey)
+}
+
+// photoByKey - до одобрения фото заявки лежит только в pendingStorage (см.
+// Approve), поэтому если его нет в постоянном storage, пробуем там. Это
+// нужно, чтобы библиотекарь мог посмотреть фото заявителя ещё до
+// одобрения заявки.
+func (m *Manager) photoByKey(ctx context.Context, photoKey string) ([]byte, error) {
+	photo, err := m.storage.Download(ctx, photoKey)
+	if err == nil {
+		return photo, nil
+	}
+	return m.pendingStorage.Download(ctx, photoKey)
 }
 
 // UploadPhoto - используется для поворота уже загруженного фото (см.
@@ -132,11 +146,59 @@ func (m *Manager) UploadPhoto(ctx context.Context, ticketNumber int64, photo []b
 	}
 	return m.storage.Upload(ctx, reader_.PhotoKey, photo, photoContentType)
 }
+
+// Approve - фото заявки до одобрения лежит в pendingStorage
+// (reader-registration-api грузит его туда же, см. internal/storage там) -
+// он не должен засоряться фото заявок, которые отклонили или вовсе
+// бросили на середине. Поэтому при одобрении копируем фото тем же
+// PhotoKey в постоянный storage; PhotoKey у читателя при этом не
+// меняется (reader не трогает его на Approve).
 func (m *Manager) Approve(ctx context.Context, ticketNumber, userId int64) (*readerModel.ReaderApproveResult, error) {
-	return m.cl.ReaderApprove(withTenant(ctx), ticketNumber, userId)
+	ctx = withTenant(ctx)
+	reader_, err := m.cl.ReaderByTicketNumber(ctx, ticketNumber)
+	if err != nil {
+		return nil, err
+	}
+	result, err := m.cl.ReaderApprove(ctx, ticketNumber, userId)
+	if err != nil {
+		return nil, err
+	}
+	if reader_.PhotoKey != "" {
+		photo, err := m.pendingStorage.Download(ctx, reader_.PhotoKey)
+		if err != nil {
+			return nil, err
+		}
+		if err := m.storage.Upload(ctx, reader_.PhotoKey, photo, photoContentType); err != nil {
+			return nil, err
+		}
+		// Заявка уже одобрена и фото надёжно скопировано выше - ошибку
+		// удаления из pendingStorage не считаем фатальной для Approve,
+		// просто не даём освободить место (не страшно, бакет временный).
+		if err := m.pendingStorage.Delete(ctx, reader_.PhotoKey); err != nil {
+			log.Printf("[WARN] failed to delete pending photo %q after approve: %v", reader_.PhotoKey, err)
+		}
+	}
+	return result, nil
 }
+
+// Reject - отклонённая заявка в постоянный storage не копируется (см.
+// Approve), поэтому её фото из pendingStorage просто удаляем - дальше
+// оно уже не нужно.
 func (m *Manager) Reject(ctx context.Context, ticketNumber, userId int64) error {
-	return m.cl.ReaderReject(withTenant(ctx), ticketNumber, userId)
+	ctx = withTenant(ctx)
+	reader_, err := m.cl.ReaderByTicketNumber(ctx, ticketNumber)
+	if err != nil {
+		return err
+	}
+	if err := m.cl.ReaderReject(ctx, ticketNumber, userId); err != nil {
+		return err
+	}
+	if reader_.PhotoKey != "" {
+		if err := m.pendingStorage.Delete(ctx, reader_.PhotoKey); err != nil {
+			log.Printf("[WARN] failed to delete pending photo %q after reject: %v", reader_.PhotoKey, err)
+		}
+	}
+	return nil
 }
 func (m *Manager) RenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error {
 	return m.cl.ReaderRenewalRegistration(withTenant(ctx), ticketNumber, years, months, days, userId)

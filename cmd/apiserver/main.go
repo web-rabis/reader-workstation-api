@@ -86,7 +86,21 @@ func main() {
 		panic(err)
 	}
 
-	authMan, userMan, dictMan, readerMan, orderMan, ebookMan, visitMan := setupManagers(opts, orderGrpcClient, ebookGrpcClient, readerGrpcClient, ssoGrpcClient, photoStorage, typeCardPhotoStorage)
+	// Фото заявок на регистрацию складывает сюда reader-registration-api -
+	// этот бакет общий с ним (тот же STORAGE_PENDING_BUCKET); EnsureBucket
+	// не наш - создаёт его тот сервис.
+	pendingPhotoStorage, err := storageminio.New(
+		opts.StorageConfig.Endpoint,
+		opts.StorageConfig.AccessKey,
+		opts.StorageConfig.SecretKey,
+		opts.StorageConfig.PendingBucket,
+		opts.StorageConfig.UseSSL,
+	)
+	if err != nil {
+		panic(err)
+	}
+
+	authMan, userMan, dictMan, readerMan, orderMan, ebookMan, visitMan := setupManagers(opts, orderGrpcClient, ebookGrpcClient, readerGrpcClient, ssoGrpcClient, photoStorage, pendingPhotoStorage, typeCardPhotoStorage)
 	servers, serversCtx := errgroup.WithContext(appCtx)
 
 	servers.Go(func() error {
@@ -176,14 +190,14 @@ func closeGrpcClients(orderGrpcClient orderClient.Base, ebookGrpcClient ebookCli
 		log.Printf("[WARN] failed to close sso grpc client: %v", err)
 	}
 }
-func setupManagers(opts *config.APIServer, orderGrpcClient orderClient.Base, ebookGrpcClient ebookClient.Base, readerGrpcClient readerClient.Base, ssoGrpcClient ssoClient.Base, photoStorage storage.Store, typeCardPhotoStorage storage.Store) (*auth.Manager, *user.Manager, dictionary.IManager, reader.IManager, eorder.IManager, ebook.IManager, visit.IManager) {
+func setupManagers(opts *config.APIServer, orderGrpcClient orderClient.Base, ebookGrpcClient ebookClient.Base, readerGrpcClient readerClient.Base, ssoGrpcClient ssoClient.Base, photoStorage storage.Store, pendingPhotoStorage storage.Store, typeCardPhotoStorage storage.Store) (*auth.Manager, *user.Manager, dictionary.IManager, reader.IManager, eorder.IManager, ebook.IManager, visit.IManager) {
 	authMan := auth.NewAuthManager(
 		[]byte(opts.JWTKey),
 		time.Minute*time.Duration(opts.AccessTokenTTL),
 		time.Hour*time.Duration(opts.RefreshTokenTTL))
 	userMan := user.NewUserManager(ssoGrpcClient.User())
 	dictMan := dictionary.NewManager(readerGrpcClient.DictionarySvc(), typeCardPhotoStorage)
-	readerMan := reader.NewManager(readerGrpcClient.ReaderSvc(), photoStorage)
+	readerMan := reader.NewManager(readerGrpcClient.ReaderSvc(), photoStorage, pendingPhotoStorage)
 	orderMan := eorder.NewManager(orderGrpcClient.Order())
 	ebookMan := ebook.NewManager(ebookGrpcClient.EbookSvc())
 	// visit.Status оркестрирует reader/order/ebook (см.

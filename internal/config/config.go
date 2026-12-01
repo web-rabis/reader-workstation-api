@@ -47,7 +47,12 @@ type StorageConfig struct {
 	// TitlePhotoKey), ведётся не этим сервисом (см. MinIO консоль), поэтому
 	// отдельно от Bucket с фото читателей.
 	TypeCardBucket string `long:"storage-type-card-bucket" env:"STORAGE_TYPE_CARD_BUCKET" description:"MinIO/S3 bucket for type card photos" required:"false" default:"type-card-photos"`
-	UseSSL         bool   `long:"storage-use-ssl" env:"STORAGE_USE_SSL" description:"use TLS for MinIO/S3 connection"`
+	// PendingBucket - бакет, куда reader-registration-api кладёт фото
+	// заявок на регистрацию (до одобрения). При одобрении (Approve, см.
+	// manager/reader) фото копируется отсюда в Bucket тем же ключом -
+	// Bucket не засоряется фото отклонённых/брошенных заявок.
+	PendingBucket string `long:"storage-pending-bucket" env:"STORAGE_PENDING_BUCKET" description:"MinIO/S3 bucket for pending registration photos" required:"false" default:"reader-photos-pending"`
+	UseSSL        bool   `long:"storage-use-ssl" env:"STORAGE_USE_SSL" description:"use TLS for MinIO/S3 connection"`
 }
 
 func Parse(c interface{}) interface{} {

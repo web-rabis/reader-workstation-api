@@ -57,4 +57,8 @@ func (c *Client) Download(ctx context.Context, key string) ([]byte, error) {
 	return io.ReadAll(obj)
 }
 
+func (c *Client) Delete(ctx context.Context, key string) error {
+	return c.cl.RemoveObject(ctx, c.bucket, key, minio.RemoveObjectOptions{})
+}
+
 var _ storage.Store = (*Client)(nil)

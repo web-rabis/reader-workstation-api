@@ -25,6 +25,7 @@ services:
       - STORAGE_SECRET_KEY=bbe7ed01dc28a2019e9e82b88001fffd255b6caf00538eee1553a08a616fc1ee
       - STORAGE_BUCKET=reader-photos
       - STORAGE_TYPE_CARD_BUCKET=type-card-photos
+      - STORAGE_PENDING_BUCKET=reader-photos-pending
       - STORAGE_USE_SSL=false
       - BASE_PATH=/
       - DEBUG=1

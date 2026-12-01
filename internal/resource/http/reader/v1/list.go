@@ -84,5 +84,8 @@ func parseReaderFilter(r *http.Request) (*readerModel.ReaderFilter, error) {
 			filter.IsEmployee = &isEmployee
 		}
 	}
+	if status := r.URL.Query().Get("status"); status != "" {
+		filter.Status = status
+	}
 	return &filter, nil
 }
