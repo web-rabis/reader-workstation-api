@@ -166,6 +166,14 @@ func (m *Manager) Approve(ctx context.Context, ticketNumber, userId int64) (*rea
 	if reader_.PhotoKey != "" {
 		photo, err := m.pendingStorage.Download(ctx, reader_.PhotoKey)
 		if err != nil {
+			if errors.Is(err, storage.ErrNotFound) {
+				// Фото во временном бакете уже нет (например, Approve
+				// повторно вызван после того, как его уже скопировали и
+				// удалили оттуда прошлым прогоном) - не фатально для
+				// одобрения заявки, просто нечего копировать.
+				log.Printf("[WARN] pending photo %q not found on approve, skipping copy", reader_.PhotoKey)
+				return result, nil
+			}
 			return nil, err
 		}
 		if err := m.storage.Upload(ctx, reader_.PhotoKey, photo, photoContentType); err != nil {

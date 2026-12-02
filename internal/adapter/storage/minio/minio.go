@@ -51,10 +51,27 @@ func (c *Client) Upload(ctx context.Context, key string, data []byte, contentTyp
 func (c *Client) Download(ctx context.Context, key string) ([]byte, error) {
 	obj, err := c.cl.GetObject(ctx, c.bucket, key, minio.GetObjectOptions{})
 	if err != nil {
-		return nil, err
+		return nil, asNotFound(err)
 	}
 	defer func() { _ = obj.Close() }()
-	return io.ReadAll(obj)
+	data, err := io.ReadAll(obj)
+	if err != nil {
+		// GetObject (v7) ленивый - запрос к MinIO/S3 реально уходит только
+		// при первом чтении, поэтому "ключ не существует" проявляется тут,
+		// а не на GetObject выше.
+		return nil, asNotFound(err)
+	}
+	return data, nil
+}
+
+// asNotFound переводит NoSuchKey (объекта с таким ключом нет в бакете) в
+// storage.ErrNotFound - см. комментарий у него; прочие ошибки возвращает
+// как есть.
+func asNotFound(err error) error {
+	if minio.ToErrorResponse(err).Code == "NoSuchKey" {
+		return storage.ErrNotFound
+	}
+	return err
 }
 
 func (c *Client) Delete(ctx context.Context, key string) error {

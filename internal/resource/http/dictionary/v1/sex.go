@@ -22,8 +22,16 @@ import (
 // @Failure 500 {object} httperrors.Response
 // @Router /api/v1/dictionary/sex [get]
 func (res *Resource) getSex(w http.ResponseWriter, r *http.Request) {
-	var l []*readerModel.Dictionary
-	count, l, err := res.dictionaryMan.SexList(r.Context(), nil)
+	paging, err := readerModel.PagingParseFromHttp(r)
+	if err != nil {
+		_ = render.Render(w, r, httperrors.Internal(err))
+		return
+	}
+	if paging.SortKey == "" {
+		paging.SortKey = "name"
+		paging.SortVal = 1
+	}
+	count, l, err := res.dictionaryMan.SexList(r.Context(), paging)
 	if err != nil {
 		_ = render.Render(w, r, httperrors.Internal(err))
 		return
