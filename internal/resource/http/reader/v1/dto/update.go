@@ -53,6 +53,7 @@ func (r *UpdateReaderRequest) Reader(reader_ *reader.Reader) (*reader.Reader, er
 		ReadersHall:        r.ReadersHall,
 		LibraryId:          reader_.LibraryId,
 		BranchId:           reader_.BranchId,
+		PhotoKey:           reader_.PhotoKey,
 		Iin:                r.Iin,
 		Firstname:          r.Firstname,
 		Middlename:         r.Middlename,
