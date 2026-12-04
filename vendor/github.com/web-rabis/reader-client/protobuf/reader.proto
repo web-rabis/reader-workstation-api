@@ -20,12 +20,19 @@ service ReaderSvc {
   rpc ReaderApprove(ReaderApproveRequest) returns (ReaderApproveResponse) {}
   rpc ReaderReject(ReaderRejectRequest) returns (google.protobuf.Empty) {}
   rpc ReaderRenewalRegistration(ReaderRenewalRegistrationRequest) returns (google.protobuf.Empty) {}
+
+  // ReaderStatistics - сводка по зарегистрированным читателям для
+  // dashboard'а reader-workstation (решение пользователя, 2026-12-08).
+  rpc ReaderStatistics(StatisticsRequest) returns (ReaderStatisticsResponse) {}
 }
 service VisitSvc {
   rpc VisitCheckIn(VisitCheckInRequest) returns (google.protobuf.Empty) {}
   rpc VisitCheckOut(VisitCheckOutRequest) returns (google.protobuf.Empty) {}
   rpc VisitList(VisitListRequest) returns (VisitListResponse) {}
 
+  // VisitStatistics - сводка по визитам для dashboard'а
+  // reader-workstation, см. ReaderSvc.ReaderStatistics.
+  rpc VisitStatistics(StatisticsRequest) returns (VisitStatisticsResponse) {}
 }
 service DictionarySvc {
   rpc AcademicDegreeList(DictionaryListRequest) returns (DictionaryListResponse) {}
@@ -183,4 +190,52 @@ message TypeCardListRequest {
 message TypeCardListResponse {
   repeated TypeCard result = 1;
   int64 count = 2;
+}
+
+// Статистика для dashboard'а reader-workstation (решение пользователя,
+// 2026-12-08) - см. ReaderSvc.ReaderStatistics/VisitSvc.VisitStatistics.
+// library_id (как и везде у этого сервиса) берётся не из запроса, а из
+// tenant-метаданных вызова (ctxdata.LibraryID) - запрос пуст.
+message StatisticsRequest {
+}
+message GenderCount {
+  int64 id = 1;
+  string name = 2;
+  int64 count = 3;
+}
+message AgeCount {
+  string bucket = 1;
+  int64 count = 2;
+}
+message ReaderPeriodStats {
+  int64 total = 1;
+  int64 online = 2;
+  int64 by_librarian = 3;
+  repeated GenderCount by_gender = 4;
+  repeated AgeCount by_age = 5;
+}
+message VisitPeriodStats {
+  int64 total = 1;
+  repeated GenderCount by_gender = 2;
+  repeated AgeCount by_age = 3;
+}
+message DailyCount {
+  string date = 1;
+  int64 count = 2;
+}
+message ReaderStatisticsResponse {
+  ReaderPeriodStats today = 1;
+  ReaderPeriodStats yesterday = 2;
+  ReaderPeriodStats week = 3;
+  ReaderPeriodStats month = 4;
+  int64 overdue = 5;
+  int64 expiring_soon = 6;
+  repeated DailyCount daily = 7;
+}
+message VisitStatisticsResponse {
+  VisitPeriodStats today = 1;
+  VisitPeriodStats yesterday = 2;
+  VisitPeriodStats week = 3;
+  VisitPeriodStats month = 4;
+  repeated DailyCount daily = 5;
 }

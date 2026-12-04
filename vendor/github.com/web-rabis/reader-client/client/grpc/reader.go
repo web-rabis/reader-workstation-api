@@ -154,3 +154,12 @@ func (s *ReaderService) ReaderRenewalRegistration(ctx context.Context, ticketNum
 		return err
 	}
 }
+func (s *ReaderService) ReaderStatistics(ctx context.Context) (*model.ReaderStatistics, error) {
+	response, err := s.client.ReaderStatistics(ctx, &protobuf.StatisticsRequest{})
+	switch status.Code(err) {
+	case codes.OK:
+		return model.ReaderStatisticsFromProto(response), nil
+	default:
+		return nil, err
+	}
+}

@@ -42,6 +42,10 @@ type IManager interface {
 	Approve(ctx context.Context, ticketNumber, userId int64) (*readerModel.ReaderApproveResult, error)
 	Reject(ctx context.Context, ticketNumber, userId int64) error
 	RenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error
+	// DashboardStatistics - для главного dashboard'а (решение пользователя,
+	// 2026-12-08). Называется не Statistics, чтобы не путать с
+	// visit.Manager.Statistics (today/inHall - другая сущность).
+	DashboardStatistics(ctx context.Context) (*readerModel.ReaderStatistics, error)
 }
 
 type Manager struct {
@@ -210,6 +214,9 @@ func (m *Manager) Reject(ctx context.Context, ticketNumber, userId int64) error 
 }
 func (m *Manager) RenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error {
 	return m.cl.ReaderRenewalRegistration(withTenant(ctx), ticketNumber, years, months, days, userId)
+}
+func (m *Manager) DashboardStatistics(ctx context.Context) (*readerModel.ReaderStatistics, error) {
+	return m.cl.ReaderStatistics(withTenant(ctx))
 }
 
 func withTenant(ctx context.Context) context.Context {

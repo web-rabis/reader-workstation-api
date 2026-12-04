@@ -31,6 +31,7 @@ const (
 	ReaderSvc_ReaderApprove_FullMethodName              = "/reader.ReaderSvc/ReaderApprove"
 	ReaderSvc_ReaderReject_FullMethodName               = "/reader.ReaderSvc/ReaderReject"
 	ReaderSvc_ReaderRenewalRegistration_FullMethodName  = "/reader.ReaderSvc/ReaderRenewalRegistration"
+	ReaderSvc_ReaderStatistics_FullMethodName           = "/reader.ReaderSvc/ReaderStatistics"
 )
 
 // ReaderSvcClient is the client API for ReaderSvc service.
@@ -48,6 +49,9 @@ type ReaderSvcClient interface {
 	ReaderApprove(ctx context.Context, in *ReaderApproveRequest, opts ...grpc.CallOption) (*ReaderApproveResponse, error)
 	ReaderReject(ctx context.Context, in *ReaderRejectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ReaderRenewalRegistration(ctx context.Context, in *ReaderRenewalRegistrationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	// ReaderStatistics - сводка по зарегистрированным читателям для
+	// dashboard'а reader-workstation (решение пользователя, 2026-12-08).
+	ReaderStatistics(ctx context.Context, in *StatisticsRequest, opts ...grpc.CallOption) (*ReaderStatisticsResponse, error)
 }
 
 type readerSvcClient struct {
@@ -168,6 +172,16 @@ func (c *readerSvcClient) ReaderRenewalRegistration(ctx context.Context, in *Rea
 	return out, nil
 }
 
+func (c *readerSvcClient) ReaderStatistics(ctx context.Context, in *StatisticsRequest, opts ...grpc.CallOption) (*ReaderStatisticsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReaderStatisticsResponse)
+	err := c.cc.Invoke(ctx, ReaderSvc_ReaderStatistics_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ReaderSvcServer is the server API for ReaderSvc service.
 // All implementations must embed UnimplementedReaderSvcServer
 // for forward compatibility.
@@ -183,6 +197,9 @@ type ReaderSvcServer interface {
 	ReaderApprove(context.Context, *ReaderApproveRequest) (*ReaderApproveResponse, error)
 	ReaderReject(context.Context, *ReaderRejectRequest) (*emptypb.Empty, error)
 	ReaderRenewalRegistration(context.Context, *ReaderRenewalRegistrationRequest) (*emptypb.Empty, error)
+	// ReaderStatistics - сводка по зарегистрированным читателям для
+	// dashboard'а reader-workstation (решение пользователя, 2026-12-08).
+	ReaderStatistics(context.Context, *StatisticsRequest) (*ReaderStatisticsResponse, error)
 	mustEmbedUnimplementedReaderSvcServer()
 }
 
@@ -225,6 +242,9 @@ func (UnimplementedReaderSvcServer) ReaderReject(context.Context, *ReaderRejectR
 }
 func (UnimplementedReaderSvcServer) ReaderRenewalRegistration(context.Context, *ReaderRenewalRegistrationRequest) (*emptypb.Empty, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReaderRenewalRegistration not implemented")
+}
+func (UnimplementedReaderSvcServer) ReaderStatistics(context.Context, *StatisticsRequest) (*ReaderStatisticsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReaderStatistics not implemented")
 }
 func (UnimplementedReaderSvcServer) mustEmbedUnimplementedReaderSvcServer() {}
 func (UnimplementedReaderSvcServer) testEmbeddedByValue()                   {}
@@ -445,6 +465,24 @@ func _ReaderSvc_ReaderRenewalRegistration_Handler(srv interface{}, ctx context.C
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ReaderSvc_ReaderStatistics_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StatisticsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ReaderSvcServer).ReaderStatistics(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ReaderSvc_ReaderStatistics_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ReaderSvcServer).ReaderStatistics(ctx, req.(*StatisticsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ReaderSvc_ServiceDesc is the grpc.ServiceDesc for ReaderSvc service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -496,15 +534,20 @@ var ReaderSvc_ServiceDesc = grpc.ServiceDesc{
 			MethodName: "ReaderRenewalRegistration",
 			Handler:    _ReaderSvc_ReaderRenewalRegistration_Handler,
 		},
+		{
+			MethodName: "ReaderStatistics",
+			Handler:    _ReaderSvc_ReaderStatistics_Handler,
+		},
 	},
 	Streams:  []grpc.StreamDesc{},
 	Metadata: "protobuf/reader.proto",
 }
 
 const (
-	VisitSvc_VisitCheckIn_FullMethodName  = "/reader.VisitSvc/VisitCheckIn"
-	VisitSvc_VisitCheckOut_FullMethodName = "/reader.VisitSvc/VisitCheckOut"
-	VisitSvc_VisitList_FullMethodName     = "/reader.VisitSvc/VisitList"
+	VisitSvc_VisitCheckIn_FullMethodName    = "/reader.VisitSvc/VisitCheckIn"
+	VisitSvc_VisitCheckOut_FullMethodName   = "/reader.VisitSvc/VisitCheckOut"
+	VisitSvc_VisitList_FullMethodName       = "/reader.VisitSvc/VisitList"
+	VisitSvc_VisitStatistics_FullMethodName = "/reader.VisitSvc/VisitStatistics"
 )
 
 // VisitSvcClient is the client API for VisitSvc service.
@@ -514,6 +557,9 @@ type VisitSvcClient interface {
 	VisitCheckIn(ctx context.Context, in *VisitCheckInRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	VisitCheckOut(ctx context.Context, in *VisitCheckOutRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	VisitList(ctx context.Context, in *VisitListRequest, opts ...grpc.CallOption) (*VisitListResponse, error)
+	// VisitStatistics - сводка по визитам для dashboard'а
+	// reader-workstation, см. ReaderSvc.ReaderStatistics.
+	VisitStatistics(ctx context.Context, in *StatisticsRequest, opts ...grpc.CallOption) (*VisitStatisticsResponse, error)
 }
 
 type visitSvcClient struct {
@@ -554,6 +600,16 @@ func (c *visitSvcClient) VisitList(ctx context.Context, in *VisitListRequest, op
 	return out, nil
 }
 
+func (c *visitSvcClient) VisitStatistics(ctx context.Context, in *StatisticsRequest, opts ...grpc.CallOption) (*VisitStatisticsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(VisitStatisticsResponse)
+	err := c.cc.Invoke(ctx, VisitSvc_VisitStatistics_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // VisitSvcServer is the server API for VisitSvc service.
 // All implementations must embed UnimplementedVisitSvcServer
 // for forward compatibility.
@@ -561,6 +617,9 @@ type VisitSvcServer interface {
 	VisitCheckIn(context.Context, *VisitCheckInRequest) (*emptypb.Empty, error)
 	VisitCheckOut(context.Context, *VisitCheckOutRequest) (*emptypb.Empty, error)
 	VisitList(context.Context, *VisitListRequest) (*VisitListResponse, error)
+	// VisitStatistics - сводка по визитам для dashboard'а
+	// reader-workstation, см. ReaderSvc.ReaderStatistics.
+	VisitStatistics(context.Context, *StatisticsRequest) (*VisitStatisticsResponse, error)
 	mustEmbedUnimplementedVisitSvcServer()
 }
 
@@ -579,6 +638,9 @@ func (UnimplementedVisitSvcServer) VisitCheckOut(context.Context, *VisitCheckOut
 }
 func (UnimplementedVisitSvcServer) VisitList(context.Context, *VisitListRequest) (*VisitListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method VisitList not implemented")
+}
+func (UnimplementedVisitSvcServer) VisitStatistics(context.Context, *StatisticsRequest) (*VisitStatisticsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method VisitStatistics not implemented")
 }
 func (UnimplementedVisitSvcServer) mustEmbedUnimplementedVisitSvcServer() {}
 func (UnimplementedVisitSvcServer) testEmbeddedByValue()                  {}
@@ -655,6 +717,24 @@ func _VisitSvc_VisitList_Handler(srv interface{}, ctx context.Context, dec func(
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VisitSvc_VisitStatistics_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StatisticsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VisitSvcServer).VisitStatistics(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VisitSvc_VisitStatistics_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VisitSvcServer).VisitStatistics(ctx, req.(*StatisticsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // VisitSvc_ServiceDesc is the grpc.ServiceDesc for VisitSvc service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -673,6 +753,10 @@ var VisitSvc_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "VisitList",
 			Handler:    _VisitSvc_VisitList_Handler,
+		},
+		{
+			MethodName: "VisitStatistics",
+			Handler:    _VisitSvc_VisitStatistics_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

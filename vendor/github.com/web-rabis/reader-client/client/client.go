@@ -39,6 +39,8 @@ type ReaderService interface {
 	ReaderApprove(ctx context.Context, ticketNumber, userId int64) (*model.ReaderApproveResult, error)
 	ReaderReject(ctx context.Context, ticketNumber, userId int64) error
 	ReaderRenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error
+	// ReaderStatistics - см. model.ReaderStatistics.
+	ReaderStatistics(ctx context.Context) (*model.ReaderStatistics, error)
 }
 
 //go:generate go run github.com/vektra/mockery/v2@v2.53 --name DictionaryService
@@ -66,4 +68,6 @@ type VisitService interface {
 	VisitCheckIn(ctx context.Context, ticketNumber int64, user *model.User) error
 	VisitCheckOut(ctx context.Context, ticketNumber int64, user *model.User) error
 	VisitList(ctx context.Context, filters *model.VisitFilter, paging *model.Paging) (int64, []*model.Visit, error)
+	// VisitStatistics - см. model.VisitStatistics.
+	VisitStatistics(ctx context.Context) (*model.VisitStatistics, error)
 }

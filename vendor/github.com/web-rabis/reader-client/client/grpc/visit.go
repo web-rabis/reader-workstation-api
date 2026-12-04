@@ -61,4 +61,14 @@ func (c VisitService) VisitList(ctx context.Context, filters *model.VisitFilter,
 	}
 }
 
+func (c VisitService) VisitStatistics(ctx context.Context) (*model.VisitStatistics, error) {
+	response, err := c.client.VisitStatistics(ctx, &protobuf.StatisticsRequest{})
+	switch status.Code(err) {
+	case codes.OK:
+		return model.VisitStatisticsFromProto(response), nil
+	default:
+		return nil, err
+	}
+}
+
 var _ client.VisitService = &VisitService{}

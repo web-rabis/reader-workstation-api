@@ -18,7 +18,7 @@ require (
 	github.com/web-rabis/ebook-client v0.0.0-20260928182249-b1ffb5e36015
 	github.com/web-rabis/httperrors v0.0.0-20230828182436-93be23854738
 	github.com/web-rabis/order-client v0.0.0-20260921181821-4305380e0002
-	github.com/web-rabis/reader-client v0.1.0-beta4
+	github.com/web-rabis/reader-client v0.1.0-beta5
 	github.com/web-rabis/servers v0.0.0-20230808095603-66994ba613c7
 	github.com/web-rabis/sso-client v0.0.0-20260902072025-6f0894046888
 	golang.org/x/sync v0.23.0

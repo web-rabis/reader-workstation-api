@@ -166,7 +166,7 @@ github.com/web-rabis/order-client/client
 github.com/web-rabis/order-client/client/grpc
 github.com/web-rabis/order-client/model
 github.com/web-rabis/order-client/protobuf
-# github.com/web-rabis/reader-client v0.1.0-beta4
+# github.com/web-rabis/reader-client v0.1.0-beta5
 ## explicit; go 1.26.0
 github.com/web-rabis/reader-client
 github.com/web-rabis/reader-client/client

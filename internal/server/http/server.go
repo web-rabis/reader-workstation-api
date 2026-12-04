@@ -17,6 +17,7 @@ import (
 	"github.com/web-rabis/reader-workstation-api/internal/manager/user"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/visit"
 	"github.com/web-rabis/reader-workstation-api/internal/resource/http"
+	dashboardV1 "github.com/web-rabis/reader-workstation-api/internal/resource/http/dashboard/v1"
 	dictionaryV1 "github.com/web-rabis/reader-workstation-api/internal/resource/http/dictionary/v1"
 	readerV1 "github.com/web-rabis/reader-workstation-api/internal/resource/http/reader/v1"
 	visitsV1 "github.com/web-rabis/reader-workstation-api/internal/resource/http/visits/v1"
@@ -47,6 +48,7 @@ func Run(serversCtx context.Context, opts *config.APIServer,
 		readerV1.NewAdminReaderResource("/api/v1/reader", authMan, readerMan),
 		visitsV1.NewVisitsResource("/api/v1/visits", authMan, visitMan),
 		dictionaryV1.NewAdminDictionaryResource("/api/v1/dictionary", authMan, dictMan),
+		dashboardV1.NewDashboardResource("/api/v1/dashboard", authMan, readerMan, visitMan),
 	}
 	httpSrv := cherver.New(
 		cherver.WithListenAddress(opts.ServerConfig.ListenAddr),

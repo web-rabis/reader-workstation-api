@@ -97,6 +97,9 @@ type IManager interface {
 	// именем/email не требуется - сервер использует только id.
 	CheckInByTicketNumber(ctx context.Context, ticketNumber int64) error
 	CheckOutByTicketNumber(ctx context.Context, ticketNumber int64) error
+	// DashboardStatistics - для главного dashboard'а (решение пользователя,
+	// 2026-12-08), отдельно от Statistics (today/inHall).
+	DashboardStatistics(ctx context.Context) (*readerModel.VisitStatistics, error)
 }
 
 type Manager struct {
@@ -161,6 +164,10 @@ func (m *Manager) Statistics(ctx context.Context) (int64, int64, error) {
 		return 0, 0, err
 	}
 	return all, inHall, nil
+}
+
+func (m *Manager) DashboardStatistics(ctx context.Context) (*readerModel.VisitStatistics, error) {
+	return m.visitCl.VisitStatistics(withTenant(ctx))
 }
 
 func (m *Manager) CheckInByTicketNumber(ctx context.Context, ticketNumber int64) error {
