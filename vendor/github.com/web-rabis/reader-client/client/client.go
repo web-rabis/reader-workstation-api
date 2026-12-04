@@ -24,7 +24,12 @@ type ReaderService interface {
 	ReaderByGlobalTicketNumber(ctx context.Context, globalTicketNumber int64) (*model.Reader, error)
 	ReaderByBarcode(ctx context.Context, barcode string) (*model.Reader, error)
 	ReaderList(ctx context.Context, filters *model.ReaderFilter, paging *model.Paging) (int64, []*model.Reader, error)
-	ReaderRegistration(ctx context.Context, readerRegistrationRequest *model.ReaderRegistrationRequest) (int64, string, error)
+	// ReaderRegistration возвращает (ticketNumber, status, alreadyExists,
+	// err) - alreadyExists=true значит, что ticketNumber/status относятся
+	// к уже существовавшей записи (активный читатель или ранее поданная
+	// pending-заявка с тем же Iin), а не к только что созданной этим
+	// вызовом заявке - см. комментарий у protobuf.ReaderRegistrationResponse.
+	ReaderRegistration(ctx context.Context, readerRegistrationRequest *model.ReaderRegistrationRequest) (int64, string, bool, error)
 	// userId - id сотрудника, выполняющего действие (для reader_audit в
 	// reader-service); 0, если действие без участия сотрудника.
 	ReaderCreate(ctx context.Context, reader *model.Reader, userId int64) (int64, error)
@@ -43,6 +48,10 @@ type DictionaryService interface {
 	FacultyList(ctx context.Context, paging *model.Paging) (int64, []*model.Dictionary, error)
 	InstitutionList(ctx context.Context, paging *model.Paging) (int64, []*model.Dictionary, error)
 	NationalityList(ctx context.Context, paging *model.Paging) (int64, []*model.Dictionary, error)
+	// CitizenshipList - гражданство (страна), отдельно от NationalityList
+	// (этнос). Id=1 - Казахстан (фиксированный, см.
+	// reader/migrations/000004_citizenship.up.sql).
+	CitizenshipList(ctx context.Context, paging *model.Paging) (int64, []*model.Dictionary, error)
 	SexList(ctx context.Context, paging *model.Paging) (int64, []*model.Dictionary, error)
 	SocialStatusList(ctx context.Context, paging *model.Paging) (int64, []*model.SocialStatus, error)
 	SpecialityList(ctx context.Context, paging *model.Paging) (int64, []*model.Dictionary, error)

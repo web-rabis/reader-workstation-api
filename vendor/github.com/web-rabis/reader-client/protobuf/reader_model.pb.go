@@ -62,9 +62,19 @@ type Reader struct {
 	IsEmployee         bool                   `protobuf:"varint,36,opt,name=is_employee,json=isEmployee,proto3" json:"is_employee,omitempty"`
 	PhotoKey           string                 `protobuf:"bytes,37,opt,name=photo_key,json=photoKey,proto3" json:"photo_key,omitempty"`
 	// "pending" (ждёт решения библиотекаря) | "active" | "rejected" | "deleted"
-	Status        string `protobuf:"bytes,38,opt,name=status,proto3" json:"status,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Status string `protobuf:"bytes,38,opt,name=status,proto3" json:"status,omitempty"`
+	// citizenship - гражданство (страна), отдельный справочник от
+	// nationality (этнос). id=1 - Казахстан (фиксированный, см.
+	// reader/migrations/000004_citizenship.up.sql) - от него зависит,
+	// обязателен ли iin у вызывающих API (решение пользователя,
+	// 2026-12-07): citizenship.id=1 - iin обязателен, иначе - нет, и тогда
+	// идентификатором выступает document_number.
+	Citizenship *Dictionary `protobuf:"bytes,39,opt,name=citizenship,proto3,oneof" json:"citizenship,omitempty"`
+	// document_number - номер паспорта/уд. личности, основной идентификатор
+	// для читателей без iin (иностранцы).
+	DocumentNumber string `protobuf:"bytes,40,opt,name=document_number,json=documentNumber,proto3" json:"document_number,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Reader) Reset() {
@@ -359,6 +369,20 @@ func (x *Reader) GetPhotoKey() string {
 func (x *Reader) GetStatus() string {
 	if x != nil {
 		return x.Status
+	}
+	return ""
+}
+
+func (x *Reader) GetCitizenship() *Dictionary {
+	if x != nil {
+		return x.Citizenship
+	}
+	return nil
+}
+
+func (x *Reader) GetDocumentNumber() string {
+	if x != nil {
+		return x.DocumentNumber
 	}
 	return ""
 }
@@ -1034,7 +1058,7 @@ var File_protobuf_reader_model_proto protoreflect.FileDescriptor
 
 const file_protobuf_reader_model_proto_rawDesc = "" +
 	"\n" +
-	"\x1bprotobuf/reader_model.proto\x12\x06reader\x1a\x1fgoogle/protobuf/timestamp.proto\"\x83\x0f\n" +
+	"\x1bprotobuf/reader_model.proto\x12\x06reader\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf7\x0f\n" +
 	"\x06Reader\x120\n" +
 	"\x14global_ticket_number\x18\x01 \x01(\x03R\x12globalTicketNumber\x12#\n" +
 	"\rticket_number\x18\x02 \x01(\x03R\fticketNumber\x12\x1d\n" +
@@ -1083,7 +1107,9 @@ const file_protobuf_reader_model_proto_rawDesc = "" +
 	"\vis_employee\x18$ \x01(\bR\n" +
 	"isEmployee\x12\x1b\n" +
 	"\tphoto_key\x18% \x01(\tR\bphotoKey\x12\x16\n" +
-	"\x06status\x18& \x01(\tR\x06statusB\f\n" +
+	"\x06status\x18& \x01(\tR\x06status\x129\n" +
+	"\vcitizenship\x18' \x01(\v2\x12.reader.DictionaryH\x10R\vcitizenship\x88\x01\x01\x12'\n" +
+	"\x0fdocument_number\x18( \x01(\tR\x0edocumentNumberB\f\n" +
 	"\n" +
 	"_type_cardB\x14\n" +
 	"\x12_registration_dateB\x16\n" +
@@ -1102,7 +1128,8 @@ const file_protobuf_reader_model_proto_rawDesc = "" +
 	"\f_institutionB\x12\n" +
 	"\x10_academic_degreeB\n" +
 	"\n" +
-	"\b_faculty\"0\n" +
+	"\b_facultyB\x0e\n" +
+	"\f_citizenship\"0\n" +
 	"\n" +
 	"Dictionary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
@@ -1223,19 +1250,20 @@ var file_protobuf_reader_model_proto_depIdxs = []int32{
 	1,  // 12: reader.Reader.institution:type_name -> reader.Dictionary
 	1,  // 13: reader.Reader.academic_degree:type_name -> reader.Dictionary
 	1,  // 14: reader.Reader.faculty:type_name -> reader.Dictionary
-	9,  // 15: reader.ReaderFilter.expiration_date_low:type_name -> google.protobuf.Timestamp
-	9,  // 16: reader.ReaderFilter.expiration_date_high:type_name -> google.protobuf.Timestamp
-	9,  // 17: reader.VisitFilter.checked_in_at_low:type_name -> google.protobuf.Timestamp
-	9,  // 18: reader.VisitFilter.checked_in_at_high:type_name -> google.protobuf.Timestamp
-	9,  // 19: reader.VisitFilter.checked_out_at_low:type_name -> google.protobuf.Timestamp
-	9,  // 20: reader.VisitFilter.checked_out_at_high:type_name -> google.protobuf.Timestamp
-	9,  // 21: reader.Visit.checked_in_at:type_name -> google.protobuf.Timestamp
-	9,  // 22: reader.Visit.checked_out_at:type_name -> google.protobuf.Timestamp
-	23, // [23:23] is the sub-list for method output_type
-	23, // [23:23] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	1,  // 15: reader.Reader.citizenship:type_name -> reader.Dictionary
+	9,  // 16: reader.ReaderFilter.expiration_date_low:type_name -> google.protobuf.Timestamp
+	9,  // 17: reader.ReaderFilter.expiration_date_high:type_name -> google.protobuf.Timestamp
+	9,  // 18: reader.VisitFilter.checked_in_at_low:type_name -> google.protobuf.Timestamp
+	9,  // 19: reader.VisitFilter.checked_in_at_high:type_name -> google.protobuf.Timestamp
+	9,  // 20: reader.VisitFilter.checked_out_at_low:type_name -> google.protobuf.Timestamp
+	9,  // 21: reader.VisitFilter.checked_out_at_high:type_name -> google.protobuf.Timestamp
+	9,  // 22: reader.Visit.checked_in_at:type_name -> google.protobuf.Timestamp
+	9,  // 23: reader.Visit.checked_out_at:type_name -> google.protobuf.Timestamp
+	24, // [24:24] is the sub-list for method output_type
+	24, // [24:24] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_protobuf_reader_model_proto_init() }

@@ -72,6 +72,16 @@ func (d DictionaryService) NationalityList(ctx context.Context, paging *model.Pa
 	}
 }
 
+func (d DictionaryService) CitizenshipList(ctx context.Context, paging *model.Paging) (int64, []*model.Dictionary, error) {
+	response, err := d.client.CitizenshipList(ctx, dictionaryListRequest(paging))
+	switch status.Code(err) {
+	case codes.OK:
+		return response.Count, model.DictionaryListFromProto(response.Result), nil
+	default:
+		return 0, nil, err
+	}
+}
+
 func (d DictionaryService) SexList(ctx context.Context, paging *model.Paging) (int64, []*model.Dictionary, error) {
 	response, err := d.client.SexList(ctx, dictionaryListRequest(paging))
 	switch status.Code(err) {

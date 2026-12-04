@@ -1,15 +1,20 @@
 package dto
 
 import (
+	"errors"
+	"strings"
 	"time"
 
 	reader "github.com/web-rabis/reader-client/model"
+	"github.com/web-rabis/reader-workstation-api/internal/utils"
 )
 
 type UpdateReaderRequest struct {
 	TypeCard       *int64 `json:"typeCard,omitempty"`
 	BarCode        string `json:"barCode,omitempty"`
 	Iin            string `json:"iin,omitempty"`
+	Citizenship    *int64 `json:"citizenship,omitempty"`
+	DocumentNumber string `json:"documentNumber,omitempty"`
 	Lastname       string `json:"lastname,omitempty"`
 	Middlename     string `json:"middlename,omitempty"`
 	Firstname      string `json:"firstname,omitempty"`
@@ -80,8 +85,40 @@ func (r *UpdateReaderRequest) Reader(reader_ *reader.Reader) (*reader.Reader, er
 		SocialStatus:   socialStatusPtr(r.SocialStatus),
 		Sex:            dictPtr(r.Sex),
 		IsEmployee:     r.IsEmployee,
+		Citizenship:    citizenshipPtr(r.Citizenship),
+		DocumentNumber: r.DocumentNumber,
 	}
 	return finalReader, nil
+}
+
+// Validate - ИИН (с проверкой формата/контрольной суммы) обязателен
+// только для граждан Казахстана (см. KazakhstanCitizenshipId в
+// create.go) - для прочих необязателен, и вместо него используется
+// DocumentNumber. До этого изменения (решение пользователя, 2026-12-07)
+// Update вообще не валидировался (см. CreateReaderRequest.Validate для
+// сравнения) - теперь валидация одинакова с Create в части ИИН/даты
+// рождения.
+func (r *UpdateReaderRequest) Validate() error {
+	if r.BirthDate == "" {
+		return errors.New("введите дату рождения")
+	}
+	birthDate, err := time.Parse("2006-01-02", r.BirthDate)
+	if err != nil {
+		return errors.New("неверный формат даты рождения")
+	}
+	if isKazakhstan(r.Citizenship) {
+		if len(strings.Trim(r.Iin, " ")) != 12 {
+			return errors.New("иин неверный")
+		}
+		beginIin := birthDate.Format("060102")
+		if beginIin != r.Iin[:6] {
+			return errors.New("иин неверный.")
+		}
+		if !utils.ValidateIIN(r.Iin) {
+			return errors.New("иин неверный..")
+		}
+	}
+	return nil
 }
 
 // status - запрос может явно сменить статус (например, аннулировать

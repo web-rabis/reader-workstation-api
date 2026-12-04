@@ -48,6 +48,11 @@ func (res *Resource) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if err := request.Validate(); err != nil {
+		_ = render.Render(w, r, httperrors.BadRequest(err))
+		return
+	}
+
 	reader_, err := res.readerMan.ByTicketNumber(r.Context(), _id)
 	if err != nil {
 		_ = render.Render(w, r, httperrors.BadRequest(err))

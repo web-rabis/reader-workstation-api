@@ -35,6 +35,7 @@ func (res *Resource) Routes() chi.Router {
 		r.Get("/type-card/{id}/backgrounds", res.backgrounds)
 		r.Get("/type-card/photo/{photoKey}", res.typeCardPhotoByKey)
 		r.Get("/type-card", res.getTypeCard)
+		r.Get("/citizenship", res.getCitizenship)
 		r.Get("/academic-degree", res.getAcademicDegree)
 		r.Get("/education", res.getEducation)
 		r.Get("/faculty", res.getFaculty)

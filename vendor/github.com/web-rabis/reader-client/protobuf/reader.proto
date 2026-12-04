@@ -29,6 +29,10 @@ service VisitSvc {
 }
 service DictionarySvc {
   rpc AcademicDegreeList(DictionaryListRequest) returns (DictionaryListResponse) {}
+  // CitizenshipList - гражданство (страна), отдельный справочник от
+  // NationalityList (национальность/этнос - другое понятие). id=1 -
+  // Казахстан (фиксированный, см. reader/migrations/000004_citizenship.up.sql).
+  rpc CitizenshipList(DictionaryListRequest) returns (DictionaryListResponse) {}
   rpc EducationList(DictionaryListRequest) returns (DictionaryListResponse) {}
   rpc FacultyList(DictionaryListRequest) returns (DictionaryListResponse) {}
   rpc InstitutionList(DictionaryListRequest) returns (DictionaryListResponse) {}
@@ -90,6 +94,13 @@ message ReaderRegistrationResponse  {
   // "active" - уже одобренный читатель, дубликат не создан;
   // "rejected" - прошлая заявка была отклонена (новую не создаём).
   string status = 2;
+  // already_exists - true, если ticket_number/status относятся к УЖЕ
+  // существовавшей записи (активный читатель или ранее поданная pending-
+  // заявка с тем же Iin), а не к только что созданной этим вызовом новой
+  // заявке. По одному только status="pending" вызывающий не может
+  // отличить "новая заявка принята" от "у вас уже есть заявка,
+  // ожидающая одобрения" - для этого и нужен отдельный флаг.
+  bool already_exists = 3;
 }
 // user_id - id сотрудника, выполняющего действие (для reader_audit в
 // reader-service, см. migrations/000001_init.up.sql); 0 - действие без

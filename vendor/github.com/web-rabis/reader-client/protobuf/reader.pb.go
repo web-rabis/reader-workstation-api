@@ -521,7 +521,14 @@ type ReaderRegistrationResponse struct {
 	// "pending" - новая заявка (или уже была pending-заявка у этого Iin);
 	// "active" - уже одобренный читатель, дубликат не создан;
 	// "rejected" - прошлая заявка была отклонена (новую не создаём).
-	Status        string `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	Status string `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	// already_exists - true, если ticket_number/status относятся к УЖЕ
+	// существовавшей записи (активный читатель или ранее поданная pending-
+	// заявка с тем же Iin), а не к только что созданной этим вызовом новой
+	// заявке. По одному только status="pending" вызывающий не может
+	// отличить "новая заявка принята" от "у вас уже есть заявка,
+	// ожидающая одобрения" - для этого и нужен отдельный флаг.
+	AlreadyExists bool `protobuf:"varint,3,opt,name=already_exists,json=alreadyExists,proto3" json:"already_exists,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -568,6 +575,13 @@ func (x *ReaderRegistrationResponse) GetStatus() string {
 		return x.Status
 	}
 	return ""
+}
+
+func (x *ReaderRegistrationResponse) GetAlreadyExists() bool {
+	if x != nil {
+		return x.AlreadyExists
+	}
+	return false
 }
 
 // user_id - id сотрудника, выполняющего действие (для reader_audit в
@@ -1595,10 +1609,11 @@ const file_protobuf_reader_proto_rawDesc = "" +
 	"\b_facultyB\f\n" +
 	"\n" +
 	"_type_cardB\x12\n" +
-	"\x10_academic_degree\"Y\n" +
+	"\x10_academic_degree\"\x80\x01\n" +
 	"\x1aReaderRegistrationResponse\x12#\n" +
 	"\rticket_number\x18\x01 \x01(\x03R\fticketNumber\x12\x16\n" +
-	"\x06status\x18\x02 \x01(\tR\x06status\"V\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12%\n" +
+	"\x0ealready_exists\x18\x03 \x01(\bR\ralreadyExists\"V\n" +
 	"\x13ReaderCreateRequest\x12&\n" +
 	"\x06reader\x18\x01 \x01(\v2\x0e.reader.ReaderR\x06reader\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\x03R\x06userId\";\n" +
@@ -1671,9 +1686,10 @@ const file_protobuf_reader_proto_rawDesc = "" +
 	"\bVisitSvc\x12E\n" +
 	"\fVisitCheckIn\x12\x1b.reader.VisitCheckInRequest\x1a\x16.google.protobuf.Empty\"\x00\x12G\n" +
 	"\rVisitCheckOut\x12\x1c.reader.VisitCheckOutRequest\x1a\x16.google.protobuf.Empty\"\x00\x12B\n" +
-	"\tVisitList\x12\x18.reader.VisitListRequest\x1a\x19.reader.VisitListResponse\"\x002\xb4\x06\n" +
+	"\tVisitList\x12\x18.reader.VisitListRequest\x1a\x19.reader.VisitListResponse\"\x002\x88\a\n" +
 	"\rDictionarySvc\x12U\n" +
-	"\x12AcademicDegreeList\x12\x1d.reader.DictionaryListRequest\x1a\x1e.reader.DictionaryListResponse\"\x00\x12P\n" +
+	"\x12AcademicDegreeList\x12\x1d.reader.DictionaryListRequest\x1a\x1e.reader.DictionaryListResponse\"\x00\x12R\n" +
+	"\x0fCitizenshipList\x12\x1d.reader.DictionaryListRequest\x1a\x1e.reader.DictionaryListResponse\"\x00\x12P\n" +
 	"\rEducationList\x12\x1d.reader.DictionaryListRequest\x1a\x1e.reader.DictionaryListResponse\"\x00\x12N\n" +
 	"\vFacultyList\x12\x1d.reader.DictionaryListRequest\x1a\x1e.reader.DictionaryListResponse\"\x00\x12R\n" +
 	"\x0fInstitutionList\x12\x1d.reader.DictionaryListRequest\x1a\x1e.reader.DictionaryListResponse\"\x00\x12R\n" +
@@ -1770,41 +1786,43 @@ var file_protobuf_reader_proto_depIdxs = []int32{
 	17, // 30: reader.VisitSvc.VisitCheckOut:input_type -> reader.VisitCheckOutRequest
 	18, // 31: reader.VisitSvc.VisitList:input_type -> reader.VisitListRequest
 	20, // 32: reader.DictionarySvc.AcademicDegreeList:input_type -> reader.DictionaryListRequest
-	20, // 33: reader.DictionarySvc.EducationList:input_type -> reader.DictionaryListRequest
-	20, // 34: reader.DictionarySvc.FacultyList:input_type -> reader.DictionaryListRequest
-	20, // 35: reader.DictionarySvc.InstitutionList:input_type -> reader.DictionaryListRequest
-	20, // 36: reader.DictionarySvc.NationalityList:input_type -> reader.DictionaryListRequest
-	20, // 37: reader.DictionarySvc.SexList:input_type -> reader.DictionaryListRequest
-	22, // 38: reader.DictionarySvc.SocialStatusList:input_type -> reader.SocialStatusListRequest
-	20, // 39: reader.DictionarySvc.SpecialityList:input_type -> reader.DictionaryListRequest
-	24, // 40: reader.DictionarySvc.TypeCardList:input_type -> reader.TypeCardListRequest
-	0,  // 41: reader.DictionarySvc.TypeCardById:input_type -> reader.EntityByIdRequest
-	28, // 42: reader.ReaderSvc.ReaderByTicketNumber:output_type -> reader.Reader
-	28, // 43: reader.ReaderSvc.ReaderByGlobalTicketNumber:output_type -> reader.Reader
-	28, // 44: reader.ReaderSvc.ReaderByBarcode:output_type -> reader.Reader
-	5,  // 45: reader.ReaderSvc.ReaderList:output_type -> reader.ReaderListResponse
-	7,  // 46: reader.ReaderSvc.ReaderRegistration:output_type -> reader.ReaderRegistrationResponse
-	9,  // 47: reader.ReaderSvc.ReaderCreate:output_type -> reader.ReaderCreateResponse
-	36, // 48: reader.ReaderSvc.ReaderUpdate:output_type -> google.protobuf.Empty
-	36, // 49: reader.ReaderSvc.ReaderDelete:output_type -> google.protobuf.Empty
-	13, // 50: reader.ReaderSvc.ReaderApprove:output_type -> reader.ReaderApproveResponse
-	36, // 51: reader.ReaderSvc.ReaderReject:output_type -> google.protobuf.Empty
-	36, // 52: reader.ReaderSvc.ReaderRenewalRegistration:output_type -> google.protobuf.Empty
-	36, // 53: reader.VisitSvc.VisitCheckIn:output_type -> google.protobuf.Empty
-	36, // 54: reader.VisitSvc.VisitCheckOut:output_type -> google.protobuf.Empty
-	19, // 55: reader.VisitSvc.VisitList:output_type -> reader.VisitListResponse
-	21, // 56: reader.DictionarySvc.AcademicDegreeList:output_type -> reader.DictionaryListResponse
-	21, // 57: reader.DictionarySvc.EducationList:output_type -> reader.DictionaryListResponse
-	21, // 58: reader.DictionarySvc.FacultyList:output_type -> reader.DictionaryListResponse
-	21, // 59: reader.DictionarySvc.InstitutionList:output_type -> reader.DictionaryListResponse
-	21, // 60: reader.DictionarySvc.NationalityList:output_type -> reader.DictionaryListResponse
-	21, // 61: reader.DictionarySvc.SexList:output_type -> reader.DictionaryListResponse
-	23, // 62: reader.DictionarySvc.SocialStatusList:output_type -> reader.SocialStatusListResponse
-	21, // 63: reader.DictionarySvc.SpecialityList:output_type -> reader.DictionaryListResponse
-	25, // 64: reader.DictionarySvc.TypeCardList:output_type -> reader.TypeCardListResponse
-	35, // 65: reader.DictionarySvc.TypeCardById:output_type -> reader.TypeCard
-	42, // [42:66] is the sub-list for method output_type
-	18, // [18:42] is the sub-list for method input_type
+	20, // 33: reader.DictionarySvc.CitizenshipList:input_type -> reader.DictionaryListRequest
+	20, // 34: reader.DictionarySvc.EducationList:input_type -> reader.DictionaryListRequest
+	20, // 35: reader.DictionarySvc.FacultyList:input_type -> reader.DictionaryListRequest
+	20, // 36: reader.DictionarySvc.InstitutionList:input_type -> reader.DictionaryListRequest
+	20, // 37: reader.DictionarySvc.NationalityList:input_type -> reader.DictionaryListRequest
+	20, // 38: reader.DictionarySvc.SexList:input_type -> reader.DictionaryListRequest
+	22, // 39: reader.DictionarySvc.SocialStatusList:input_type -> reader.SocialStatusListRequest
+	20, // 40: reader.DictionarySvc.SpecialityList:input_type -> reader.DictionaryListRequest
+	24, // 41: reader.DictionarySvc.TypeCardList:input_type -> reader.TypeCardListRequest
+	0,  // 42: reader.DictionarySvc.TypeCardById:input_type -> reader.EntityByIdRequest
+	28, // 43: reader.ReaderSvc.ReaderByTicketNumber:output_type -> reader.Reader
+	28, // 44: reader.ReaderSvc.ReaderByGlobalTicketNumber:output_type -> reader.Reader
+	28, // 45: reader.ReaderSvc.ReaderByBarcode:output_type -> reader.Reader
+	5,  // 46: reader.ReaderSvc.ReaderList:output_type -> reader.ReaderListResponse
+	7,  // 47: reader.ReaderSvc.ReaderRegistration:output_type -> reader.ReaderRegistrationResponse
+	9,  // 48: reader.ReaderSvc.ReaderCreate:output_type -> reader.ReaderCreateResponse
+	36, // 49: reader.ReaderSvc.ReaderUpdate:output_type -> google.protobuf.Empty
+	36, // 50: reader.ReaderSvc.ReaderDelete:output_type -> google.protobuf.Empty
+	13, // 51: reader.ReaderSvc.ReaderApprove:output_type -> reader.ReaderApproveResponse
+	36, // 52: reader.ReaderSvc.ReaderReject:output_type -> google.protobuf.Empty
+	36, // 53: reader.ReaderSvc.ReaderRenewalRegistration:output_type -> google.protobuf.Empty
+	36, // 54: reader.VisitSvc.VisitCheckIn:output_type -> google.protobuf.Empty
+	36, // 55: reader.VisitSvc.VisitCheckOut:output_type -> google.protobuf.Empty
+	19, // 56: reader.VisitSvc.VisitList:output_type -> reader.VisitListResponse
+	21, // 57: reader.DictionarySvc.AcademicDegreeList:output_type -> reader.DictionaryListResponse
+	21, // 58: reader.DictionarySvc.CitizenshipList:output_type -> reader.DictionaryListResponse
+	21, // 59: reader.DictionarySvc.EducationList:output_type -> reader.DictionaryListResponse
+	21, // 60: reader.DictionarySvc.FacultyList:output_type -> reader.DictionaryListResponse
+	21, // 61: reader.DictionarySvc.InstitutionList:output_type -> reader.DictionaryListResponse
+	21, // 62: reader.DictionarySvc.NationalityList:output_type -> reader.DictionaryListResponse
+	21, // 63: reader.DictionarySvc.SexList:output_type -> reader.DictionaryListResponse
+	23, // 64: reader.DictionarySvc.SocialStatusList:output_type -> reader.SocialStatusListResponse
+	21, // 65: reader.DictionarySvc.SpecialityList:output_type -> reader.DictionaryListResponse
+	25, // 66: reader.DictionarySvc.TypeCardList:output_type -> reader.TypeCardListResponse
+	35, // 67: reader.DictionarySvc.TypeCardById:output_type -> reader.TypeCard
+	43, // [43:68] is the sub-list for method output_type
+	18, // [18:43] is the sub-list for method input_type
 	18, // [18:18] is the sub-list for extension type_name
 	18, // [18:18] is the sub-list for extension extendee
 	0,  // [0:18] is the sub-list for field type_name

@@ -681,6 +681,7 @@ var VisitSvc_ServiceDesc = grpc.ServiceDesc{
 
 const (
 	DictionarySvc_AcademicDegreeList_FullMethodName = "/reader.DictionarySvc/AcademicDegreeList"
+	DictionarySvc_CitizenshipList_FullMethodName    = "/reader.DictionarySvc/CitizenshipList"
 	DictionarySvc_EducationList_FullMethodName      = "/reader.DictionarySvc/EducationList"
 	DictionarySvc_FacultyList_FullMethodName        = "/reader.DictionarySvc/FacultyList"
 	DictionarySvc_InstitutionList_FullMethodName    = "/reader.DictionarySvc/InstitutionList"
@@ -697,6 +698,10 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type DictionarySvcClient interface {
 	AcademicDegreeList(ctx context.Context, in *DictionaryListRequest, opts ...grpc.CallOption) (*DictionaryListResponse, error)
+	// CitizenshipList - гражданство (страна), отдельный справочник от
+	// NationalityList (национальность/этнос - другое понятие). id=1 -
+	// Казахстан (фиксированный, см. reader/migrations/000004_citizenship.up.sql).
+	CitizenshipList(ctx context.Context, in *DictionaryListRequest, opts ...grpc.CallOption) (*DictionaryListResponse, error)
 	EducationList(ctx context.Context, in *DictionaryListRequest, opts ...grpc.CallOption) (*DictionaryListResponse, error)
 	FacultyList(ctx context.Context, in *DictionaryListRequest, opts ...grpc.CallOption) (*DictionaryListResponse, error)
 	InstitutionList(ctx context.Context, in *DictionaryListRequest, opts ...grpc.CallOption) (*DictionaryListResponse, error)
@@ -720,6 +725,16 @@ func (c *dictionarySvcClient) AcademicDegreeList(ctx context.Context, in *Dictio
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DictionaryListResponse)
 	err := c.cc.Invoke(ctx, DictionarySvc_AcademicDegreeList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dictionarySvcClient) CitizenshipList(ctx context.Context, in *DictionaryListRequest, opts ...grpc.CallOption) (*DictionaryListResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DictionaryListResponse)
+	err := c.cc.Invoke(ctx, DictionarySvc_CitizenshipList_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -821,6 +836,10 @@ func (c *dictionarySvcClient) TypeCardById(ctx context.Context, in *EntityByIdRe
 // for forward compatibility.
 type DictionarySvcServer interface {
 	AcademicDegreeList(context.Context, *DictionaryListRequest) (*DictionaryListResponse, error)
+	// CitizenshipList - гражданство (страна), отдельный справочник от
+	// NationalityList (национальность/этнос - другое понятие). id=1 -
+	// Казахстан (фиксированный, см. reader/migrations/000004_citizenship.up.sql).
+	CitizenshipList(context.Context, *DictionaryListRequest) (*DictionaryListResponse, error)
 	EducationList(context.Context, *DictionaryListRequest) (*DictionaryListResponse, error)
 	FacultyList(context.Context, *DictionaryListRequest) (*DictionaryListResponse, error)
 	InstitutionList(context.Context, *DictionaryListRequest) (*DictionaryListResponse, error)
@@ -842,6 +861,9 @@ type UnimplementedDictionarySvcServer struct{}
 
 func (UnimplementedDictionarySvcServer) AcademicDegreeList(context.Context, *DictionaryListRequest) (*DictionaryListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method AcademicDegreeList not implemented")
+}
+func (UnimplementedDictionarySvcServer) CitizenshipList(context.Context, *DictionaryListRequest) (*DictionaryListResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method CitizenshipList not implemented")
 }
 func (UnimplementedDictionarySvcServer) EducationList(context.Context, *DictionaryListRequest) (*DictionaryListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method EducationList not implemented")
@@ -905,6 +927,24 @@ func _DictionarySvc_AcademicDegreeList_Handler(srv interface{}, ctx context.Cont
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DictionarySvcServer).AcademicDegreeList(ctx, req.(*DictionaryListRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DictionarySvc_CitizenshipList_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DictionaryListRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DictionarySvcServer).CitizenshipList(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DictionarySvc_CitizenshipList_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DictionarySvcServer).CitizenshipList(ctx, req.(*DictionaryListRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1081,6 +1121,10 @@ var DictionarySvc_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AcademicDegreeList",
 			Handler:    _DictionarySvc_AcademicDegreeList_Handler,
+		},
+		{
+			MethodName: "CitizenshipList",
+			Handler:    _DictionarySvc_CitizenshipList_Handler,
 		},
 		{
 			MethodName: "EducationList",

@@ -46,18 +46,29 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	filter := &readerModel.ReaderFilter{
-		Iin: request.Iin,
-	}
-	_, readers, err := res.readerMan.List(ctx, filter, nil)
-	if err != nil {
-		_ = render.Render(w, r, httperrors.Internal(err))
-		return
-	}
-	for _, reader_ := range readers {
-		if reader_.Status == "active" {
-			_ = render.Render(w, r, httperrors.Internal(errors.New("reader already exists")))
+	// Проверка дубликата по ИИН имеет смысл только когда ИИН вообще есть
+	// (теперь необязателен для граждан не Казахстана, см. Validate) - при
+	// пустом Iin фильтр{Iin: ""} не фильтрует по Iin вовсе
+	// (ReaderFilter.Sql: `if f.Iin != "" {...}`), и List без него
+	// возвращал бы ВСЕХ читателей библиотеки без ограничения (баг,
+	// пойманный 2026-12-08: gRPC "received message larger than max" на
+	// ~74MB ответе). Для читателей без ИИН эта проверка просто
+	// пропускается - подходящего уникального ключа для нах (DocumentNumber
+	// им в ReaderFilter не ищется) сейчас нет.
+	if request.Iin != "" {
+		filter := &readerModel.ReaderFilter{
+			Iin: request.Iin,
+		}
+		_, readers, err := res.readerMan.List(ctx, filter, nil)
+		if err != nil {
+			_ = render.Render(w, r, httperrors.Internal(err))
 			return
+		}
+		for _, reader_ := range readers {
+			if reader_.Status == "active" {
+				_ = render.Render(w, r, httperrors.Internal(errors.New("reader already exists")))
+				return
+			}
 		}
 	}
 	photoBytes, err := utils.ResizeImage(request.Photo, 1024, 1024, utils.ModeFit, 90)

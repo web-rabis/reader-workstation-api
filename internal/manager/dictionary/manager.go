@@ -13,6 +13,7 @@ var ErrPhotoNotFound = errors.New("type card has no such photo")
 
 type IManager interface {
 	AcademicDegreeList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error)
+	CitizenshipList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error)
 	EducationList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error)
 	FacultyList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error)
 	InstitutionList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error)
@@ -42,6 +43,9 @@ func NewManager(dictClient readerClient.DictionaryService, store storage.Store) 
 
 func (m *Manager) AcademicDegreeList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error) {
 	return m.dictClient.AcademicDegreeList(ctx, paging)
+}
+func (m *Manager) CitizenshipList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error) {
+	return m.dictClient.CitizenshipList(ctx, paging)
 }
 func (m *Manager) EducationList(ctx context.Context, paging *readerModel.Paging) (int64, []*readerModel.Dictionary, error) {
 	return m.dictClient.EducationList(ctx, paging)

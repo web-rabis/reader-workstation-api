@@ -46,6 +46,13 @@ type Reader struct {
 	Status             string        `json:"status"`
 	IsEmployee         bool          `json:"isEmployee"`
 	PhotoKey           string        `json:"photoKey"`
+	// Citizenship - гражданство (страна), отдельно от Nationality (этнос).
+	// Id=1 - Казахстан (фиксированный, см.
+	// reader/migrations/000004_citizenship.up.sql).
+	Citizenship *Dictionary `json:"citizenship"`
+	// DocumentNumber - номер паспорта/уд. личности, основной идентификатор
+	// для читателей без Iin (иностранцы).
+	DocumentNumber string `json:"documentNumber"`
 }
 
 type ReaderRegistrationRequest struct {
@@ -165,6 +172,8 @@ func (r *Reader) ToProto() *protobuf.Reader {
 		Status:             r.Status,
 		IsEmployee:         r.IsEmployee,
 		PhotoKey:           r.PhotoKey,
+		Citizenship:        r.Citizenship.ToProto(),
+		DocumentNumber:     r.DocumentNumber,
 	}
 }
 func ReaderFromProto(r *protobuf.Reader) *Reader {
@@ -240,6 +249,8 @@ func ReaderFromProto(r *protobuf.Reader) *Reader {
 		Status:             r.Status,
 		IsEmployee:         r.IsEmployee,
 		PhotoKey:           r.PhotoKey,
+		Citizenship:        DictionaryFromProto(r.Citizenship),
+		DocumentNumber:     r.DocumentNumber,
 	}
 }
 func ReaderListFromProto(l []*protobuf.Reader) []*Reader {
@@ -280,5 +291,6 @@ func (r *ReaderRegistrationRequest) ToProto() *protobuf.ReaderRegistrationReques
 		Position:       r.Position,
 		WorkPhone:      r.WorkPhone,
 		AcademicDegree: r.AcademicDegree,
+		PhotoKey:       r.PhotoKey,
 	}
 }

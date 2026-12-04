@@ -63,14 +63,14 @@ func (s *ReaderService) ReaderList(ctx context.Context, filters *model.ReaderFil
 		return 0, nil, err
 	}
 }
-func (s *ReaderService) ReaderRegistration(ctx context.Context, readerRegistrationRequest *model.ReaderRegistrationRequest) (int64, string, error) {
+func (s *ReaderService) ReaderRegistration(ctx context.Context, readerRegistrationRequest *model.ReaderRegistrationRequest) (int64, string, bool, error) {
 	request := readerRegistrationRequest.ToProto()
 	response, err := s.client.ReaderRegistration(ctx, request)
 	switch status.Code(err) {
 	case codes.OK:
-		return response.TicketNumber, response.Status, nil
+		return response.TicketNumber, response.Status, response.AlreadyExists, nil
 	default:
-		return 0, "", err
+		return 0, "", false, err
 	}
 }
 func (s *ReaderService) ReaderCreate(ctx context.Context, reader *model.Reader, userId int64) (int64, error) {
