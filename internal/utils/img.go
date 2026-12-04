@@ -18,6 +18,22 @@ const (
 	ModeFill   ResizeMode = "fill"   // сохраняет пропорции + обрезает, чтобы было точно maxWidth x maxHeight
 )
 
+// decode - imaging.Decode (не стандартный image.Decode) с
+// AutoOrientation: камеры телефонов пишут кадр "как увидел сенсор" +
+// EXIF-тег Orientation, по которому браузер/просмотрщик поворачивает
+// изображение при показе. Стандартный image.Decode этот тег игнорирует -
+// декодирует сырые (неповёрнутые) пиксели; jpeg.Encode при перекодировании
+// EXIF не пишет вовсе, так что любая функция этого файла, которая
+// декодирует через image.Decode и потом перекодирует (resize/rotate),
+// теряла исходный поворот - результат визуально переворачивался
+// относительно того, как фото показывал браузер до обработки.
+// imaging.Decode(..., AutoOrientation(true)) поворачивает сами пиксели по
+// EXIF-тегу при декодировании, так что результат корректен уже без
+// какого-либо тега.
+func decode(data []byte) (image.Image, error) {
+	return imaging.Decode(bytes.NewReader(data), imaging.AutoOrientation(true))
+}
+
 func ResizeImage(inputBase64 string, maxWidth, maxHeight int, mode ResizeMode, quality int) ([]byte, error) {
 	commaIdx := strings.Index(inputBase64, ",")
 	if commaIdx > 0 {
@@ -30,7 +46,7 @@ func ResizeImage(inputBase64 string, maxWidth, maxHeight int, mode ResizeMode, q
 	}
 
 	// Декодируем картинку
-	img, _, err := image.Decode(bytes.NewReader(data))
+	img, err := decode(data)
 	if err != nil {
 		return nil, err
 	}
@@ -40,9 +56,15 @@ func ResizeImage(inputBase64 string, maxWidth, maxHeight int, mode ResizeMode, q
 	width := bounds.Dx()
 	height := bounds.Dy()
 
-	// Если картинка меньше — возвращаем как есть
+	// Если картинка меньше — всё равно перекодируем (а не возвращаем
+	// исходные байты как есть), чтобы применить поворот по EXIF выше -
+	// как и в reader-registration-api/internal/utils/img.go.
 	if width <= maxWidth && height <= maxHeight {
-		return data, nil
+		var buf bytes.Buffer
+		if err := jpeg.Encode(&buf, img, &jpeg.Options{Quality: quality}); err != nil {
+			return nil, err
+		}
+		return buf.Bytes(), nil
 	}
 
 	// Уменьшаем
@@ -75,7 +97,7 @@ func ResizePhoto(photo []byte, width, height int) ([]byte, error) {
 		return photo, nil
 	}
 
-	img, _, err := image.Decode(bytes.NewReader(photo))
+	img, err := decode(photo)
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +122,7 @@ func ResizePhoto(photo []byte, width, height int) ([]byte, error) {
 
 func RotateImage90(photo []byte) ([]byte, error) {
 	// Декодируем картинку
-	img, _, err := image.Decode(bytes.NewReader(photo))
+	img, err := decode(photo)
 	if err != nil {
 		return nil, err
 	}
@@ -118,7 +140,7 @@ func RotateImage90(photo []byte) ([]byte, error) {
 
 func RotateImage270(photo []byte) ([]byte, error) {
 	// Декодируем картинку
-	img, _, err := image.Decode(bytes.NewReader(photo))
+	img, err := decode(photo)
 	if err != nil {
 		return nil, err
 	}
