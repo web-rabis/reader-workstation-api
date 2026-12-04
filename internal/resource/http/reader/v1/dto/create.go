@@ -72,17 +72,28 @@ func (r *CreateReaderRequest) Reader() (*reader.Reader, error) {
 		Course:           r.Course,
 		Note:             "new-registration",
 		BirthDate:        &birthDate,
-		TypeCard:         typeCardPtr(r.TypeCard),
-		Faculty:          dictPtr(r.Faculty),
-		AcademicDegree:   dictPtr(r.AcademicDegree),
-		Institution:      dictPtr(r.Institution),
-		Education:        dictPtr(r.Education),
-		Speciality:       dictPtr(r.Speciality),
-		Nationality:      dictPtr(r.Nationality),
-		SocialStatus:     socialStatusPtr(r.SocialStatus),
-		Sex:              dictPtr(r.Sex),
-		Citizenship:      citizenshipPtr(r.Citizenship),
-		DocumentNumber:   r.DocumentNumber,
+		// Status "pending", а не "active" сразу (решение пользователя,
+		// 2026-12-08): при прямом создании (библиотекарь, не онлайн-
+		// регистрация) ExpirationDate никогда не проставлялась - её
+		// выставляет только Approve (см. reader/internal/resource/grpc/
+		// reader/resource.go ReaderApprove, expirationDate =
+		// time.Now().AddDate(5,0,0)), через который "активные" читатели
+		// сейчас создаются только при онлайн-регистрации. Переиспользуем
+		// уже готовый Approve вместо дублирования этой логики здесь -
+		// библиотекарь просто одобряет созданную заявку тем же действием,
+		// что и для онлайн-заявок.
+		Status:         "pending",
+		TypeCard:       typeCardPtr(r.TypeCard),
+		Faculty:        dictPtr(r.Faculty),
+		AcademicDegree: dictPtr(r.AcademicDegree),
+		Institution:    dictPtr(r.Institution),
+		Education:      dictPtr(r.Education),
+		Speciality:     dictPtr(r.Speciality),
+		Nationality:    dictPtr(r.Nationality),
+		SocialStatus:   socialStatusPtr(r.SocialStatus),
+		Sex:            dictPtr(r.Sex),
+		Citizenship:    citizenshipPtr(r.Citizenship),
+		DocumentNumber: r.DocumentNumber,
 	}
 	return finalReader, nil
 }
