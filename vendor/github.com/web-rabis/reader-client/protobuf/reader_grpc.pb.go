@@ -47,7 +47,7 @@ type ReaderSvcClient interface {
 	ReaderUpdate(ctx context.Context, in *ReaderUpdateRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ReaderDelete(ctx context.Context, in *ReaderDeleteRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	ReaderApprove(ctx context.Context, in *ReaderApproveRequest, opts ...grpc.CallOption) (*ReaderApproveResponse, error)
-	ReaderReject(ctx context.Context, in *ReaderRejectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	ReaderReject(ctx context.Context, in *ReaderRejectRequest, opts ...grpc.CallOption) (*ReaderRejectResponse, error)
 	ReaderRenewalRegistration(ctx context.Context, in *ReaderRenewalRegistrationRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	// ReaderStatistics - сводка по зарегистрированным читателям для
 	// dashboard'а reader-workstation (решение пользователя, 2026-12-08).
@@ -152,9 +152,9 @@ func (c *readerSvcClient) ReaderApprove(ctx context.Context, in *ReaderApproveRe
 	return out, nil
 }
 
-func (c *readerSvcClient) ReaderReject(ctx context.Context, in *ReaderRejectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+func (c *readerSvcClient) ReaderReject(ctx context.Context, in *ReaderRejectRequest, opts ...grpc.CallOption) (*ReaderRejectResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(emptypb.Empty)
+	out := new(ReaderRejectResponse)
 	err := c.cc.Invoke(ctx, ReaderSvc_ReaderReject_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -195,7 +195,7 @@ type ReaderSvcServer interface {
 	ReaderUpdate(context.Context, *ReaderUpdateRequest) (*emptypb.Empty, error)
 	ReaderDelete(context.Context, *ReaderDeleteRequest) (*emptypb.Empty, error)
 	ReaderApprove(context.Context, *ReaderApproveRequest) (*ReaderApproveResponse, error)
-	ReaderReject(context.Context, *ReaderRejectRequest) (*emptypb.Empty, error)
+	ReaderReject(context.Context, *ReaderRejectRequest) (*ReaderRejectResponse, error)
 	ReaderRenewalRegistration(context.Context, *ReaderRenewalRegistrationRequest) (*emptypb.Empty, error)
 	// ReaderStatistics - сводка по зарегистрированным читателям для
 	// dashboard'а reader-workstation (решение пользователя, 2026-12-08).
@@ -237,7 +237,7 @@ func (UnimplementedReaderSvcServer) ReaderDelete(context.Context, *ReaderDeleteR
 func (UnimplementedReaderSvcServer) ReaderApprove(context.Context, *ReaderApproveRequest) (*ReaderApproveResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReaderApprove not implemented")
 }
-func (UnimplementedReaderSvcServer) ReaderReject(context.Context, *ReaderRejectRequest) (*emptypb.Empty, error) {
+func (UnimplementedReaderSvcServer) ReaderReject(context.Context, *ReaderRejectRequest) (*ReaderRejectResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method ReaderReject not implemented")
 }
 func (UnimplementedReaderSvcServer) ReaderRenewalRegistration(context.Context, *ReaderRenewalRegistrationRequest) (*emptypb.Empty, error) {

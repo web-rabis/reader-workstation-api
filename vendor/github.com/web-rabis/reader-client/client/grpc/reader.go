@@ -125,17 +125,17 @@ func (s *ReaderService) ReaderApprove(ctx context.Context, ticketNumber, userId 
 		return nil, err
 	}
 }
-func (s *ReaderService) ReaderReject(ctx context.Context, ticketNumber, userId int64) error {
+func (s *ReaderService) ReaderReject(ctx context.Context, ticketNumber, userId int64) (*model.ReaderRejectResult, error) {
 	request := &protobuf.ReaderRejectRequest{
 		TicketNumber: ticketNumber,
 		UserId:       userId,
 	}
-	_, err := s.client.ReaderReject(ctx, request)
+	response, err := s.client.ReaderReject(ctx, request)
 	switch status.Code(err) {
 	case codes.OK:
-		return nil
+		return model.ReaderRejectResultFromProto(response), nil
 	default:
-		return err
+		return nil, err
 	}
 }
 func (s *ReaderService) ReaderRenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error {

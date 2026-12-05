@@ -86,6 +86,9 @@ type ReaderApproveResult struct {
 	Barcode         string
 	Status          string
 	ExpirationDate  *time.Time
+	// AlreadyProcessed - см. protobuf.ReaderApproveResponse.already_processed
+	// (решение пользователя, 2026-12-15: защита от двойного одобрения).
+	AlreadyProcessed bool
 }
 
 func ReaderApproveResultFromProto(r *protobuf.ReaderApproveResponse) *ReaderApproveResult {
@@ -98,12 +101,27 @@ func ReaderApproveResultFromProto(r *protobuf.ReaderApproveResponse) *ReaderAppr
 		expirationDate = &t
 	}
 	return &ReaderApproveResult{
-		OldTicketNumber: r.OldTicketNumber,
-		TicketNumber:    r.TicketNumber,
-		Barcode:         r.Barcode,
-		Status:          r.Status,
-		ExpirationDate:  expirationDate,
+		OldTicketNumber:  r.OldTicketNumber,
+		TicketNumber:     r.TicketNumber,
+		Barcode:          r.Barcode,
+		Status:           r.Status,
+		ExpirationDate:   expirationDate,
+		AlreadyProcessed: r.AlreadyProcessed,
 	}
+}
+
+// ReaderRejectResult - см. protobuf.ReaderRejectResponse (та же защита от
+// гонки, что и у ReaderApproveResult, решение пользователя, 2026-12-15).
+type ReaderRejectResult struct {
+	Status           string
+	AlreadyProcessed bool
+}
+
+func ReaderRejectResultFromProto(r *protobuf.ReaderRejectResponse) *ReaderRejectResult {
+	if r == nil {
+		return nil
+	}
+	return &ReaderRejectResult{Status: r.Status, AlreadyProcessed: r.AlreadyProcessed}
 }
 
 func (r *Reader) ToProto() *protobuf.Reader {

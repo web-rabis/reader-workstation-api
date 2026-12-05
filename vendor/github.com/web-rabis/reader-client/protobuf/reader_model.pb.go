@@ -65,10 +65,7 @@ type Reader struct {
 	Status string `protobuf:"bytes,38,opt,name=status,proto3" json:"status,omitempty"`
 	// citizenship - гражданство (страна), отдельный справочник от
 	// nationality (этнос). id=1 - Казахстан (фиксированный, см.
-	// reader/migrations/000004_citizenship.up.sql) - от него зависит,
-	// обязателен ли iin у вызывающих API (решение пользователя,
-	// 2026-12-07): citizenship.id=1 - iin обязателен, иначе - нет, и тогда
-	// идентификатором выступает document_number.
+	// reader/migrations/000004_citizenship.up.sql).
 	Citizenship *Dictionary `protobuf:"bytes,39,opt,name=citizenship,proto3,oneof" json:"citizenship,omitempty"`
 	// document_number - номер паспорта/уд. личности, основной идентификатор
 	// для читателей без iin (иностранцы).

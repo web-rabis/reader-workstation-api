@@ -18,7 +18,7 @@ service ReaderSvc {
   rpc ReaderDelete(ReaderDeleteRequest) returns (google.protobuf.Empty) {}
 
   rpc ReaderApprove(ReaderApproveRequest) returns (ReaderApproveResponse) {}
-  rpc ReaderReject(ReaderRejectRequest) returns (google.protobuf.Empty) {}
+  rpc ReaderReject(ReaderRejectRequest) returns (ReaderRejectResponse) {}
   rpc ReaderRenewalRegistration(ReaderRenewalRegistrationRequest) returns (google.protobuf.Empty) {}
 
   // ReaderStatistics - сводка по зарегистрированным читателям для
@@ -139,10 +139,26 @@ message ReaderApproveResponse {
   // (см. manager.Approve в reader-service).
   string status = 4;
   google.protobuf.Timestamp expirationD_date = 5;
+  // already_processed - true, если читатель уже был обработан (одобрен/
+  // отклонён/удалён) кем-то другим между чтением и записью (решение
+  // пользователя, 2026-12-15: защита от двойного одобрения) - поля выше
+  // в этом случае отражают ТЕКУЩЕЕ состояние читателя, а не результат
+  // этой попытки одобрения (которая не состоялась).
+  bool already_processed = 6;
 }
 message ReaderRejectRequest {
   int64 ticket_number = 1;
   int64 user_id = 2;
+}
+message ReaderRejectResponse {
+  // status - АКТУАЛЬНОЕ состояние читателя после вызова (см.
+  // already_processed) - "rejected", если именно этот вызов отклонил
+  // заявку, иначе - то, во что её успел перевести кто-то другой.
+  string status = 1;
+  // already_processed - см. ReaderApproveResponse.already_processed, та
+  // же защита от гонки (решение пользователя, 2026-12-15: "может и быть
+  // с тем кто хотел отклонить а он уже одобрен").
+  bool already_processed = 2;
 }
 message ReaderRenewalRegistrationRequest {
   int64 ticket_number = 1;

@@ -848,8 +848,14 @@ type ReaderApproveResponse struct {
 	// (см. manager.Approve в reader-service).
 	Status          string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
 	ExpirationDDate *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expirationD_date,json=expirationDDate,proto3" json:"expirationD_date,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// already_processed - true, если читатель уже был обработан (одобрен/
+	// отклонён/удалён) кем-то другим между чтением и записью (решение
+	// пользователя, 2026-12-15: защита от двойного одобрения) - поля выше
+	// в этом случае отражают ТЕКУЩЕЕ состояние читателя, а не результат
+	// этой попытки одобрения (которая не состоялась).
+	AlreadyProcessed bool `protobuf:"varint,6,opt,name=already_processed,json=alreadyProcessed,proto3" json:"already_processed,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ReaderApproveResponse) Reset() {
@@ -917,6 +923,13 @@ func (x *ReaderApproveResponse) GetExpirationDDate() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *ReaderApproveResponse) GetAlreadyProcessed() bool {
+	if x != nil {
+		return x.AlreadyProcessed
+	}
+	return false
+}
+
 type ReaderRejectRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TicketNumber  int64                  `protobuf:"varint,1,opt,name=ticket_number,json=ticketNumber,proto3" json:"ticket_number,omitempty"`
@@ -969,6 +982,64 @@ func (x *ReaderRejectRequest) GetUserId() int64 {
 	return 0
 }
 
+type ReaderRejectResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// status - АКТУАЛЬНОЕ состояние читателя после вызова (см.
+	// already_processed) - "rejected", если именно этот вызов отклонил
+	// заявку, иначе - то, во что её успел перевести кто-то другой.
+	Status string `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	// already_processed - см. ReaderApproveResponse.already_processed, та
+	// же защита от гонки (решение пользователя, 2026-12-15: "может и быть
+	// с тем кто хотел отклонить а он уже одобрен").
+	AlreadyProcessed bool `protobuf:"varint,2,opt,name=already_processed,json=alreadyProcessed,proto3" json:"already_processed,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *ReaderRejectResponse) Reset() {
+	*x = ReaderRejectResponse{}
+	mi := &file_protobuf_reader_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReaderRejectResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReaderRejectResponse) ProtoMessage() {}
+
+func (x *ReaderRejectResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_protobuf_reader_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReaderRejectResponse.ProtoReflect.Descriptor instead.
+func (*ReaderRejectResponse) Descriptor() ([]byte, []int) {
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *ReaderRejectResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *ReaderRejectResponse) GetAlreadyProcessed() bool {
+	if x != nil {
+		return x.AlreadyProcessed
+	}
+	return false
+}
+
 type ReaderRenewalRegistrationRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TicketNumber  int64                  `protobuf:"varint,1,opt,name=ticket_number,json=ticketNumber,proto3" json:"ticket_number,omitempty"`
@@ -982,7 +1053,7 @@ type ReaderRenewalRegistrationRequest struct {
 
 func (x *ReaderRenewalRegistrationRequest) Reset() {
 	*x = ReaderRenewalRegistrationRequest{}
-	mi := &file_protobuf_reader_proto_msgTypes[15]
+	mi := &file_protobuf_reader_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -994,7 +1065,7 @@ func (x *ReaderRenewalRegistrationRequest) String() string {
 func (*ReaderRenewalRegistrationRequest) ProtoMessage() {}
 
 func (x *ReaderRenewalRegistrationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[15]
+	mi := &file_protobuf_reader_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1007,7 +1078,7 @@ func (x *ReaderRenewalRegistrationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReaderRenewalRegistrationRequest.ProtoReflect.Descriptor instead.
 func (*ReaderRenewalRegistrationRequest) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{15}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ReaderRenewalRegistrationRequest) GetTicketNumber() int64 {
@@ -1058,7 +1129,7 @@ type VisitCheckInRequest struct {
 
 func (x *VisitCheckInRequest) Reset() {
 	*x = VisitCheckInRequest{}
-	mi := &file_protobuf_reader_proto_msgTypes[16]
+	mi := &file_protobuf_reader_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1070,7 +1141,7 @@ func (x *VisitCheckInRequest) String() string {
 func (*VisitCheckInRequest) ProtoMessage() {}
 
 func (x *VisitCheckInRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[16]
+	mi := &file_protobuf_reader_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1083,7 +1154,7 @@ func (x *VisitCheckInRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VisitCheckInRequest.ProtoReflect.Descriptor instead.
 func (*VisitCheckInRequest) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{16}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *VisitCheckInRequest) GetTicketNumber() int64 {
@@ -1110,7 +1181,7 @@ type VisitCheckOutRequest struct {
 
 func (x *VisitCheckOutRequest) Reset() {
 	*x = VisitCheckOutRequest{}
-	mi := &file_protobuf_reader_proto_msgTypes[17]
+	mi := &file_protobuf_reader_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1122,7 +1193,7 @@ func (x *VisitCheckOutRequest) String() string {
 func (*VisitCheckOutRequest) ProtoMessage() {}
 
 func (x *VisitCheckOutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[17]
+	mi := &file_protobuf_reader_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1135,7 +1206,7 @@ func (x *VisitCheckOutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VisitCheckOutRequest.ProtoReflect.Descriptor instead.
 func (*VisitCheckOutRequest) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{17}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *VisitCheckOutRequest) GetTicketNumber() int64 {
@@ -1162,7 +1233,7 @@ type VisitListRequest struct {
 
 func (x *VisitListRequest) Reset() {
 	*x = VisitListRequest{}
-	mi := &file_protobuf_reader_proto_msgTypes[18]
+	mi := &file_protobuf_reader_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1174,7 +1245,7 @@ func (x *VisitListRequest) String() string {
 func (*VisitListRequest) ProtoMessage() {}
 
 func (x *VisitListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[18]
+	mi := &file_protobuf_reader_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1187,7 +1258,7 @@ func (x *VisitListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VisitListRequest.ProtoReflect.Descriptor instead.
 func (*VisitListRequest) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{18}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *VisitListRequest) GetFilters() *VisitFilter {
@@ -1214,7 +1285,7 @@ type VisitListResponse struct {
 
 func (x *VisitListResponse) Reset() {
 	*x = VisitListResponse{}
-	mi := &file_protobuf_reader_proto_msgTypes[19]
+	mi := &file_protobuf_reader_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1226,7 +1297,7 @@ func (x *VisitListResponse) String() string {
 func (*VisitListResponse) ProtoMessage() {}
 
 func (x *VisitListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[19]
+	mi := &file_protobuf_reader_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1239,7 +1310,7 @@ func (x *VisitListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VisitListResponse.ProtoReflect.Descriptor instead.
 func (*VisitListResponse) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{19}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *VisitListResponse) GetResult() []*Visit {
@@ -1265,7 +1336,7 @@ type DictionaryListRequest struct {
 
 func (x *DictionaryListRequest) Reset() {
 	*x = DictionaryListRequest{}
-	mi := &file_protobuf_reader_proto_msgTypes[20]
+	mi := &file_protobuf_reader_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1277,7 +1348,7 @@ func (x *DictionaryListRequest) String() string {
 func (*DictionaryListRequest) ProtoMessage() {}
 
 func (x *DictionaryListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[20]
+	mi := &file_protobuf_reader_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1290,7 +1361,7 @@ func (x *DictionaryListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DictionaryListRequest.ProtoReflect.Descriptor instead.
 func (*DictionaryListRequest) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{20}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *DictionaryListRequest) GetPaging() *Paging {
@@ -1310,7 +1381,7 @@ type DictionaryListResponse struct {
 
 func (x *DictionaryListResponse) Reset() {
 	*x = DictionaryListResponse{}
-	mi := &file_protobuf_reader_proto_msgTypes[21]
+	mi := &file_protobuf_reader_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1322,7 +1393,7 @@ func (x *DictionaryListResponse) String() string {
 func (*DictionaryListResponse) ProtoMessage() {}
 
 func (x *DictionaryListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[21]
+	mi := &file_protobuf_reader_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1335,7 +1406,7 @@ func (x *DictionaryListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DictionaryListResponse.ProtoReflect.Descriptor instead.
 func (*DictionaryListResponse) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{21}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *DictionaryListResponse) GetResult() []*Dictionary {
@@ -1361,7 +1432,7 @@ type SocialStatusListRequest struct {
 
 func (x *SocialStatusListRequest) Reset() {
 	*x = SocialStatusListRequest{}
-	mi := &file_protobuf_reader_proto_msgTypes[22]
+	mi := &file_protobuf_reader_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1373,7 +1444,7 @@ func (x *SocialStatusListRequest) String() string {
 func (*SocialStatusListRequest) ProtoMessage() {}
 
 func (x *SocialStatusListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[22]
+	mi := &file_protobuf_reader_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1386,7 +1457,7 @@ func (x *SocialStatusListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SocialStatusListRequest.ProtoReflect.Descriptor instead.
 func (*SocialStatusListRequest) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{22}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *SocialStatusListRequest) GetPaging() *Paging {
@@ -1406,7 +1477,7 @@ type SocialStatusListResponse struct {
 
 func (x *SocialStatusListResponse) Reset() {
 	*x = SocialStatusListResponse{}
-	mi := &file_protobuf_reader_proto_msgTypes[23]
+	mi := &file_protobuf_reader_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1418,7 +1489,7 @@ func (x *SocialStatusListResponse) String() string {
 func (*SocialStatusListResponse) ProtoMessage() {}
 
 func (x *SocialStatusListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[23]
+	mi := &file_protobuf_reader_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1431,7 +1502,7 @@ func (x *SocialStatusListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SocialStatusListResponse.ProtoReflect.Descriptor instead.
 func (*SocialStatusListResponse) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{23}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *SocialStatusListResponse) GetResult() []*SocialStatus {
@@ -1457,7 +1528,7 @@ type TypeCardListRequest struct {
 
 func (x *TypeCardListRequest) Reset() {
 	*x = TypeCardListRequest{}
-	mi := &file_protobuf_reader_proto_msgTypes[24]
+	mi := &file_protobuf_reader_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1469,7 +1540,7 @@ func (x *TypeCardListRequest) String() string {
 func (*TypeCardListRequest) ProtoMessage() {}
 
 func (x *TypeCardListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[24]
+	mi := &file_protobuf_reader_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1482,7 +1553,7 @@ func (x *TypeCardListRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TypeCardListRequest.ProtoReflect.Descriptor instead.
 func (*TypeCardListRequest) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{24}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *TypeCardListRequest) GetPaging() *Paging {
@@ -1502,7 +1573,7 @@ type TypeCardListResponse struct {
 
 func (x *TypeCardListResponse) Reset() {
 	*x = TypeCardListResponse{}
-	mi := &file_protobuf_reader_proto_msgTypes[25]
+	mi := &file_protobuf_reader_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1514,7 +1585,7 @@ func (x *TypeCardListResponse) String() string {
 func (*TypeCardListResponse) ProtoMessage() {}
 
 func (x *TypeCardListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[25]
+	mi := &file_protobuf_reader_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1527,7 +1598,7 @@ func (x *TypeCardListResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TypeCardListResponse.ProtoReflect.Descriptor instead.
 func (*TypeCardListResponse) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{25}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *TypeCardListResponse) GetResult() []*TypeCard {
@@ -1556,7 +1627,7 @@ type StatisticsRequest struct {
 
 func (x *StatisticsRequest) Reset() {
 	*x = StatisticsRequest{}
-	mi := &file_protobuf_reader_proto_msgTypes[26]
+	mi := &file_protobuf_reader_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1568,7 +1639,7 @@ func (x *StatisticsRequest) String() string {
 func (*StatisticsRequest) ProtoMessage() {}
 
 func (x *StatisticsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[26]
+	mi := &file_protobuf_reader_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1581,7 +1652,7 @@ func (x *StatisticsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StatisticsRequest.ProtoReflect.Descriptor instead.
 func (*StatisticsRequest) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{26}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{27}
 }
 
 type GenderCount struct {
@@ -1595,7 +1666,7 @@ type GenderCount struct {
 
 func (x *GenderCount) Reset() {
 	*x = GenderCount{}
-	mi := &file_protobuf_reader_proto_msgTypes[27]
+	mi := &file_protobuf_reader_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1607,7 +1678,7 @@ func (x *GenderCount) String() string {
 func (*GenderCount) ProtoMessage() {}
 
 func (x *GenderCount) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[27]
+	mi := &file_protobuf_reader_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1620,7 +1691,7 @@ func (x *GenderCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GenderCount.ProtoReflect.Descriptor instead.
 func (*GenderCount) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{27}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *GenderCount) GetId() int64 {
@@ -1654,7 +1725,7 @@ type AgeCount struct {
 
 func (x *AgeCount) Reset() {
 	*x = AgeCount{}
-	mi := &file_protobuf_reader_proto_msgTypes[28]
+	mi := &file_protobuf_reader_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1666,7 +1737,7 @@ func (x *AgeCount) String() string {
 func (*AgeCount) ProtoMessage() {}
 
 func (x *AgeCount) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[28]
+	mi := &file_protobuf_reader_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1679,7 +1750,7 @@ func (x *AgeCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgeCount.ProtoReflect.Descriptor instead.
 func (*AgeCount) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{28}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *AgeCount) GetBucket() string {
@@ -1710,7 +1781,7 @@ type AuditActionCounts struct {
 
 func (x *AuditActionCounts) Reset() {
 	*x = AuditActionCounts{}
-	mi := &file_protobuf_reader_proto_msgTypes[29]
+	mi := &file_protobuf_reader_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1722,7 +1793,7 @@ func (x *AuditActionCounts) String() string {
 func (*AuditActionCounts) ProtoMessage() {}
 
 func (x *AuditActionCounts) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[29]
+	mi := &file_protobuf_reader_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1735,7 +1806,7 @@ func (x *AuditActionCounts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditActionCounts.ProtoReflect.Descriptor instead.
 func (*AuditActionCounts) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{29}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *AuditActionCounts) GetCreated() int64 {
@@ -1790,7 +1861,7 @@ type LibrarianAuditCounts struct {
 
 func (x *LibrarianAuditCounts) Reset() {
 	*x = LibrarianAuditCounts{}
-	mi := &file_protobuf_reader_proto_msgTypes[30]
+	mi := &file_protobuf_reader_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1802,7 +1873,7 @@ func (x *LibrarianAuditCounts) String() string {
 func (*LibrarianAuditCounts) ProtoMessage() {}
 
 func (x *LibrarianAuditCounts) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[30]
+	mi := &file_protobuf_reader_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1815,7 +1886,7 @@ func (x *LibrarianAuditCounts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LibrarianAuditCounts.ProtoReflect.Descriptor instead.
 func (*LibrarianAuditCounts) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{30}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *LibrarianAuditCounts) GetUserId() int64 {
@@ -1850,7 +1921,7 @@ type ReaderPeriodStats struct {
 
 func (x *ReaderPeriodStats) Reset() {
 	*x = ReaderPeriodStats{}
-	mi := &file_protobuf_reader_proto_msgTypes[31]
+	mi := &file_protobuf_reader_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1862,7 +1933,7 @@ func (x *ReaderPeriodStats) String() string {
 func (*ReaderPeriodStats) ProtoMessage() {}
 
 func (x *ReaderPeriodStats) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[31]
+	mi := &file_protobuf_reader_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1875,7 +1946,7 @@ func (x *ReaderPeriodStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReaderPeriodStats.ProtoReflect.Descriptor instead.
 func (*ReaderPeriodStats) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{31}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ReaderPeriodStats) GetTotal() int64 {
@@ -1937,7 +2008,7 @@ type HourCount struct {
 
 func (x *HourCount) Reset() {
 	*x = HourCount{}
-	mi := &file_protobuf_reader_proto_msgTypes[32]
+	mi := &file_protobuf_reader_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1949,7 +2020,7 @@ func (x *HourCount) String() string {
 func (*HourCount) ProtoMessage() {}
 
 func (x *HourCount) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[32]
+	mi := &file_protobuf_reader_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1962,7 +2033,7 @@ func (x *HourCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HourCount.ProtoReflect.Descriptor instead.
 func (*HourCount) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{32}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *HourCount) GetHour() int32 {
@@ -1990,7 +2061,7 @@ type LibrarianVisitCounts struct {
 
 func (x *LibrarianVisitCounts) Reset() {
 	*x = LibrarianVisitCounts{}
-	mi := &file_protobuf_reader_proto_msgTypes[33]
+	mi := &file_protobuf_reader_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2002,7 +2073,7 @@ func (x *LibrarianVisitCounts) String() string {
 func (*LibrarianVisitCounts) ProtoMessage() {}
 
 func (x *LibrarianVisitCounts) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[33]
+	mi := &file_protobuf_reader_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2015,7 +2086,7 @@ func (x *LibrarianVisitCounts) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LibrarianVisitCounts.ProtoReflect.Descriptor instead.
 func (*LibrarianVisitCounts) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{33}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *LibrarianVisitCounts) GetUserId() int64 {
@@ -2058,7 +2129,7 @@ type VisitPeriodStats struct {
 
 func (x *VisitPeriodStats) Reset() {
 	*x = VisitPeriodStats{}
-	mi := &file_protobuf_reader_proto_msgTypes[34]
+	mi := &file_protobuf_reader_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2070,7 +2141,7 @@ func (x *VisitPeriodStats) String() string {
 func (*VisitPeriodStats) ProtoMessage() {}
 
 func (x *VisitPeriodStats) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[34]
+	mi := &file_protobuf_reader_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2083,7 +2154,7 @@ func (x *VisitPeriodStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VisitPeriodStats.ProtoReflect.Descriptor instead.
 func (*VisitPeriodStats) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{34}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *VisitPeriodStats) GetTotal() int64 {
@@ -2138,7 +2209,7 @@ type DailyCount struct {
 
 func (x *DailyCount) Reset() {
 	*x = DailyCount{}
-	mi := &file_protobuf_reader_proto_msgTypes[35]
+	mi := &file_protobuf_reader_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2150,7 +2221,7 @@ func (x *DailyCount) String() string {
 func (*DailyCount) ProtoMessage() {}
 
 func (x *DailyCount) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[35]
+	mi := &file_protobuf_reader_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2163,7 +2234,7 @@ func (x *DailyCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DailyCount.ProtoReflect.Descriptor instead.
 func (*DailyCount) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{35}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *DailyCount) GetDate() string {
@@ -2195,7 +2266,7 @@ type ReaderStatisticsResponse struct {
 
 func (x *ReaderStatisticsResponse) Reset() {
 	*x = ReaderStatisticsResponse{}
-	mi := &file_protobuf_reader_proto_msgTypes[36]
+	mi := &file_protobuf_reader_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2207,7 +2278,7 @@ func (x *ReaderStatisticsResponse) String() string {
 func (*ReaderStatisticsResponse) ProtoMessage() {}
 
 func (x *ReaderStatisticsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[36]
+	mi := &file_protobuf_reader_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2220,7 +2291,7 @@ func (x *ReaderStatisticsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReaderStatisticsResponse.ProtoReflect.Descriptor instead.
 func (*ReaderStatisticsResponse) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{36}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ReaderStatisticsResponse) GetToday() *ReaderPeriodStats {
@@ -2285,7 +2356,7 @@ type VisitStatisticsResponse struct {
 
 func (x *VisitStatisticsResponse) Reset() {
 	*x = VisitStatisticsResponse{}
-	mi := &file_protobuf_reader_proto_msgTypes[37]
+	mi := &file_protobuf_reader_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2297,7 +2368,7 @@ func (x *VisitStatisticsResponse) String() string {
 func (*VisitStatisticsResponse) ProtoMessage() {}
 
 func (x *VisitStatisticsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[37]
+	mi := &file_protobuf_reader_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2310,7 +2381,7 @@ func (x *VisitStatisticsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VisitStatisticsResponse.ProtoReflect.Descriptor instead.
 func (*VisitStatisticsResponse) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{37}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *VisitStatisticsResponse) GetToday() *VisitPeriodStats {
@@ -2431,16 +2502,20 @@ const file_protobuf_reader_proto_rawDesc = "" +
 	"\auser_id\x18\x02 \x01(\x03R\x06userId\"T\n" +
 	"\x14ReaderApproveRequest\x12#\n" +
 	"\rticket_number\x18\x01 \x01(\x03R\fticketNumber\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\x03R\x06userId\"\xe1\x01\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\"\x8e\x02\n" +
 	"\x15ReaderApproveResponse\x12*\n" +
 	"\x11old_ticket_number\x18\x01 \x01(\x03R\x0foldTicketNumber\x12#\n" +
 	"\rticket_number\x18\x02 \x01(\x03R\fticketNumber\x12\x18\n" +
 	"\abarcode\x18\x03 \x01(\tR\abarcode\x12\x16\n" +
 	"\x06status\x18\x04 \x01(\tR\x06status\x12E\n" +
-	"\x10expirationD_date\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x0fexpirationDDate\"S\n" +
+	"\x10expirationD_date\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x0fexpirationDDate\x12+\n" +
+	"\x11already_processed\x18\x06 \x01(\bR\x10alreadyProcessed\"S\n" +
 	"\x13ReaderRejectRequest\x12#\n" +
 	"\rticket_number\x18\x01 \x01(\x03R\fticketNumber\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\x03R\x06userId\"\xa2\x01\n" +
+	"\auser_id\x18\x02 \x01(\x03R\x06userId\"[\n" +
+	"\x14ReaderRejectResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12+\n" +
+	"\x11already_processed\x18\x02 \x01(\bR\x10alreadyProcessed\"\xa2\x01\n" +
 	" ReaderRenewalRegistrationRequest\x12#\n" +
 	"\rticket_number\x18\x01 \x01(\x03R\fticketNumber\x12\x14\n" +
 	"\x05years\x18\x02 \x01(\x05R\x05years\x12\x16\n" +
@@ -2533,7 +2608,7 @@ const file_protobuf_reader_proto_rawDesc = "" +
 	"\tyesterday\x18\x02 \x01(\v2\x18.reader.VisitPeriodStatsR\tyesterday\x12,\n" +
 	"\x04week\x18\x03 \x01(\v2\x18.reader.VisitPeriodStatsR\x04week\x12.\n" +
 	"\x05month\x18\x04 \x01(\v2\x18.reader.VisitPeriodStatsR\x05month\x12(\n" +
-	"\x05daily\x18\x05 \x03(\v2\x12.reader.DailyCountR\x05daily2\xb4\a\n" +
+	"\x05daily\x18\x05 \x03(\v2\x12.reader.DailyCountR\x05daily2\xba\a\n" +
 	"\tReaderSvc\x12G\n" +
 	"\x14ReaderByTicketNumber\x12\x1d.reader.ByTicketNumberRequest\x1a\x0e.reader.Reader\"\x00\x12S\n" +
 	"\x1aReaderByGlobalTicketNumber\x12#.reader.ByGlobalTicketNumberRequest\x1a\x0e.reader.Reader\"\x00\x12=\n" +
@@ -2544,8 +2619,8 @@ const file_protobuf_reader_proto_rawDesc = "" +
 	"\fReaderCreate\x12\x1b.reader.ReaderCreateRequest\x1a\x1c.reader.ReaderCreateResponse\"\x00\x12E\n" +
 	"\fReaderUpdate\x12\x1b.reader.ReaderUpdateRequest\x1a\x16.google.protobuf.Empty\"\x00\x12E\n" +
 	"\fReaderDelete\x12\x1b.reader.ReaderDeleteRequest\x1a\x16.google.protobuf.Empty\"\x00\x12N\n" +
-	"\rReaderApprove\x12\x1c.reader.ReaderApproveRequest\x1a\x1d.reader.ReaderApproveResponse\"\x00\x12E\n" +
-	"\fReaderReject\x12\x1b.reader.ReaderRejectRequest\x1a\x16.google.protobuf.Empty\"\x00\x12_\n" +
+	"\rReaderApprove\x12\x1c.reader.ReaderApproveRequest\x1a\x1d.reader.ReaderApproveResponse\"\x00\x12K\n" +
+	"\fReaderReject\x12\x1b.reader.ReaderRejectRequest\x1a\x1c.reader.ReaderRejectResponse\"\x00\x12_\n" +
 	"\x19ReaderRenewalRegistration\x12(.reader.ReaderRenewalRegistrationRequest\x1a\x16.google.protobuf.Empty\"\x00\x12Q\n" +
 	"\x10ReaderStatistics\x12\x19.reader.StatisticsRequest\x1a .reader.ReaderStatisticsResponse\"\x002\xaf\x02\n" +
 	"\bVisitSvc\x12E\n" +
@@ -2578,7 +2653,7 @@ func file_protobuf_reader_proto_rawDescGZIP() []byte {
 	return file_protobuf_reader_proto_rawDescData
 }
 
-var file_protobuf_reader_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
+var file_protobuf_reader_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_protobuf_reader_proto_goTypes = []any{
 	(*EntityByIdRequest)(nil),                // 0: reader.EntityByIdRequest
 	(*ByTicketNumberRequest)(nil),            // 1: reader.ByTicketNumberRequest
@@ -2595,79 +2670,80 @@ var file_protobuf_reader_proto_goTypes = []any{
 	(*ReaderApproveRequest)(nil),             // 12: reader.ReaderApproveRequest
 	(*ReaderApproveResponse)(nil),            // 13: reader.ReaderApproveResponse
 	(*ReaderRejectRequest)(nil),              // 14: reader.ReaderRejectRequest
-	(*ReaderRenewalRegistrationRequest)(nil), // 15: reader.ReaderRenewalRegistrationRequest
-	(*VisitCheckInRequest)(nil),              // 16: reader.VisitCheckInRequest
-	(*VisitCheckOutRequest)(nil),             // 17: reader.VisitCheckOutRequest
-	(*VisitListRequest)(nil),                 // 18: reader.VisitListRequest
-	(*VisitListResponse)(nil),                // 19: reader.VisitListResponse
-	(*DictionaryListRequest)(nil),            // 20: reader.DictionaryListRequest
-	(*DictionaryListResponse)(nil),           // 21: reader.DictionaryListResponse
-	(*SocialStatusListRequest)(nil),          // 22: reader.SocialStatusListRequest
-	(*SocialStatusListResponse)(nil),         // 23: reader.SocialStatusListResponse
-	(*TypeCardListRequest)(nil),              // 24: reader.TypeCardListRequest
-	(*TypeCardListResponse)(nil),             // 25: reader.TypeCardListResponse
-	(*StatisticsRequest)(nil),                // 26: reader.StatisticsRequest
-	(*GenderCount)(nil),                      // 27: reader.GenderCount
-	(*AgeCount)(nil),                         // 28: reader.AgeCount
-	(*AuditActionCounts)(nil),                // 29: reader.AuditActionCounts
-	(*LibrarianAuditCounts)(nil),             // 30: reader.LibrarianAuditCounts
-	(*ReaderPeriodStats)(nil),                // 31: reader.ReaderPeriodStats
-	(*HourCount)(nil),                        // 32: reader.HourCount
-	(*LibrarianVisitCounts)(nil),             // 33: reader.LibrarianVisitCounts
-	(*VisitPeriodStats)(nil),                 // 34: reader.VisitPeriodStats
-	(*DailyCount)(nil),                       // 35: reader.DailyCount
-	(*ReaderStatisticsResponse)(nil),         // 36: reader.ReaderStatisticsResponse
-	(*VisitStatisticsResponse)(nil),          // 37: reader.VisitStatisticsResponse
-	(*ReaderFilter)(nil),                     // 38: reader.ReaderFilter
-	(*Paging)(nil),                           // 39: reader.Paging
-	(*Reader)(nil),                           // 40: reader.Reader
-	(*timestamppb.Timestamp)(nil),            // 41: google.protobuf.Timestamp
-	(*User)(nil),                             // 42: reader.User
-	(*VisitFilter)(nil),                      // 43: reader.VisitFilter
-	(*Visit)(nil),                            // 44: reader.Visit
-	(*Dictionary)(nil),                       // 45: reader.Dictionary
-	(*SocialStatus)(nil),                     // 46: reader.SocialStatus
-	(*TypeCard)(nil),                         // 47: reader.TypeCard
-	(*emptypb.Empty)(nil),                    // 48: google.protobuf.Empty
+	(*ReaderRejectResponse)(nil),             // 15: reader.ReaderRejectResponse
+	(*ReaderRenewalRegistrationRequest)(nil), // 16: reader.ReaderRenewalRegistrationRequest
+	(*VisitCheckInRequest)(nil),              // 17: reader.VisitCheckInRequest
+	(*VisitCheckOutRequest)(nil),             // 18: reader.VisitCheckOutRequest
+	(*VisitListRequest)(nil),                 // 19: reader.VisitListRequest
+	(*VisitListResponse)(nil),                // 20: reader.VisitListResponse
+	(*DictionaryListRequest)(nil),            // 21: reader.DictionaryListRequest
+	(*DictionaryListResponse)(nil),           // 22: reader.DictionaryListResponse
+	(*SocialStatusListRequest)(nil),          // 23: reader.SocialStatusListRequest
+	(*SocialStatusListResponse)(nil),         // 24: reader.SocialStatusListResponse
+	(*TypeCardListRequest)(nil),              // 25: reader.TypeCardListRequest
+	(*TypeCardListResponse)(nil),             // 26: reader.TypeCardListResponse
+	(*StatisticsRequest)(nil),                // 27: reader.StatisticsRequest
+	(*GenderCount)(nil),                      // 28: reader.GenderCount
+	(*AgeCount)(nil),                         // 29: reader.AgeCount
+	(*AuditActionCounts)(nil),                // 30: reader.AuditActionCounts
+	(*LibrarianAuditCounts)(nil),             // 31: reader.LibrarianAuditCounts
+	(*ReaderPeriodStats)(nil),                // 32: reader.ReaderPeriodStats
+	(*HourCount)(nil),                        // 33: reader.HourCount
+	(*LibrarianVisitCounts)(nil),             // 34: reader.LibrarianVisitCounts
+	(*VisitPeriodStats)(nil),                 // 35: reader.VisitPeriodStats
+	(*DailyCount)(nil),                       // 36: reader.DailyCount
+	(*ReaderStatisticsResponse)(nil),         // 37: reader.ReaderStatisticsResponse
+	(*VisitStatisticsResponse)(nil),          // 38: reader.VisitStatisticsResponse
+	(*ReaderFilter)(nil),                     // 39: reader.ReaderFilter
+	(*Paging)(nil),                           // 40: reader.Paging
+	(*Reader)(nil),                           // 41: reader.Reader
+	(*timestamppb.Timestamp)(nil),            // 42: google.protobuf.Timestamp
+	(*User)(nil),                             // 43: reader.User
+	(*VisitFilter)(nil),                      // 44: reader.VisitFilter
+	(*Visit)(nil),                            // 45: reader.Visit
+	(*Dictionary)(nil),                       // 46: reader.Dictionary
+	(*SocialStatus)(nil),                     // 47: reader.SocialStatus
+	(*TypeCard)(nil),                         // 48: reader.TypeCard
+	(*emptypb.Empty)(nil),                    // 49: google.protobuf.Empty
 }
 var file_protobuf_reader_proto_depIdxs = []int32{
-	38, // 0: reader.ReaderListRequest.filters:type_name -> reader.ReaderFilter
-	39, // 1: reader.ReaderListRequest.paging:type_name -> reader.Paging
-	40, // 2: reader.ReaderListResponse.result:type_name -> reader.Reader
-	41, // 3: reader.ReaderRegistrationRequest.birth_date:type_name -> google.protobuf.Timestamp
-	40, // 4: reader.ReaderCreateRequest.reader:type_name -> reader.Reader
-	40, // 5: reader.ReaderUpdateRequest.reader:type_name -> reader.Reader
-	41, // 6: reader.ReaderApproveResponse.expirationD_date:type_name -> google.protobuf.Timestamp
-	42, // 7: reader.VisitCheckInRequest.user:type_name -> reader.User
-	42, // 8: reader.VisitCheckOutRequest.user:type_name -> reader.User
-	43, // 9: reader.VisitListRequest.filters:type_name -> reader.VisitFilter
-	39, // 10: reader.VisitListRequest.paging:type_name -> reader.Paging
-	44, // 11: reader.VisitListResponse.result:type_name -> reader.Visit
-	39, // 12: reader.DictionaryListRequest.paging:type_name -> reader.Paging
-	45, // 13: reader.DictionaryListResponse.result:type_name -> reader.Dictionary
-	39, // 14: reader.SocialStatusListRequest.paging:type_name -> reader.Paging
-	46, // 15: reader.SocialStatusListResponse.result:type_name -> reader.SocialStatus
-	39, // 16: reader.TypeCardListRequest.paging:type_name -> reader.Paging
-	47, // 17: reader.TypeCardListResponse.result:type_name -> reader.TypeCard
-	29, // 18: reader.LibrarianAuditCounts.counts:type_name -> reader.AuditActionCounts
-	27, // 19: reader.ReaderPeriodStats.by_gender:type_name -> reader.GenderCount
-	28, // 20: reader.ReaderPeriodStats.by_age:type_name -> reader.AgeCount
-	29, // 21: reader.ReaderPeriodStats.audit:type_name -> reader.AuditActionCounts
-	30, // 22: reader.ReaderPeriodStats.audit_by_user:type_name -> reader.LibrarianAuditCounts
-	27, // 23: reader.VisitPeriodStats.by_gender:type_name -> reader.GenderCount
-	28, // 24: reader.VisitPeriodStats.by_age:type_name -> reader.AgeCount
-	32, // 25: reader.VisitPeriodStats.by_hour:type_name -> reader.HourCount
-	33, // 26: reader.VisitPeriodStats.by_user:type_name -> reader.LibrarianVisitCounts
-	31, // 27: reader.ReaderStatisticsResponse.today:type_name -> reader.ReaderPeriodStats
-	31, // 28: reader.ReaderStatisticsResponse.yesterday:type_name -> reader.ReaderPeriodStats
-	31, // 29: reader.ReaderStatisticsResponse.week:type_name -> reader.ReaderPeriodStats
-	31, // 30: reader.ReaderStatisticsResponse.month:type_name -> reader.ReaderPeriodStats
-	35, // 31: reader.ReaderStatisticsResponse.daily:type_name -> reader.DailyCount
-	34, // 32: reader.VisitStatisticsResponse.today:type_name -> reader.VisitPeriodStats
-	34, // 33: reader.VisitStatisticsResponse.yesterday:type_name -> reader.VisitPeriodStats
-	34, // 34: reader.VisitStatisticsResponse.week:type_name -> reader.VisitPeriodStats
-	34, // 35: reader.VisitStatisticsResponse.month:type_name -> reader.VisitPeriodStats
-	35, // 36: reader.VisitStatisticsResponse.daily:type_name -> reader.DailyCount
+	39, // 0: reader.ReaderListRequest.filters:type_name -> reader.ReaderFilter
+	40, // 1: reader.ReaderListRequest.paging:type_name -> reader.Paging
+	41, // 2: reader.ReaderListResponse.result:type_name -> reader.Reader
+	42, // 3: reader.ReaderRegistrationRequest.birth_date:type_name -> google.protobuf.Timestamp
+	41, // 4: reader.ReaderCreateRequest.reader:type_name -> reader.Reader
+	41, // 5: reader.ReaderUpdateRequest.reader:type_name -> reader.Reader
+	42, // 6: reader.ReaderApproveResponse.expirationD_date:type_name -> google.protobuf.Timestamp
+	43, // 7: reader.VisitCheckInRequest.user:type_name -> reader.User
+	43, // 8: reader.VisitCheckOutRequest.user:type_name -> reader.User
+	44, // 9: reader.VisitListRequest.filters:type_name -> reader.VisitFilter
+	40, // 10: reader.VisitListRequest.paging:type_name -> reader.Paging
+	45, // 11: reader.VisitListResponse.result:type_name -> reader.Visit
+	40, // 12: reader.DictionaryListRequest.paging:type_name -> reader.Paging
+	46, // 13: reader.DictionaryListResponse.result:type_name -> reader.Dictionary
+	40, // 14: reader.SocialStatusListRequest.paging:type_name -> reader.Paging
+	47, // 15: reader.SocialStatusListResponse.result:type_name -> reader.SocialStatus
+	40, // 16: reader.TypeCardListRequest.paging:type_name -> reader.Paging
+	48, // 17: reader.TypeCardListResponse.result:type_name -> reader.TypeCard
+	30, // 18: reader.LibrarianAuditCounts.counts:type_name -> reader.AuditActionCounts
+	28, // 19: reader.ReaderPeriodStats.by_gender:type_name -> reader.GenderCount
+	29, // 20: reader.ReaderPeriodStats.by_age:type_name -> reader.AgeCount
+	30, // 21: reader.ReaderPeriodStats.audit:type_name -> reader.AuditActionCounts
+	31, // 22: reader.ReaderPeriodStats.audit_by_user:type_name -> reader.LibrarianAuditCounts
+	28, // 23: reader.VisitPeriodStats.by_gender:type_name -> reader.GenderCount
+	29, // 24: reader.VisitPeriodStats.by_age:type_name -> reader.AgeCount
+	33, // 25: reader.VisitPeriodStats.by_hour:type_name -> reader.HourCount
+	34, // 26: reader.VisitPeriodStats.by_user:type_name -> reader.LibrarianVisitCounts
+	32, // 27: reader.ReaderStatisticsResponse.today:type_name -> reader.ReaderPeriodStats
+	32, // 28: reader.ReaderStatisticsResponse.yesterday:type_name -> reader.ReaderPeriodStats
+	32, // 29: reader.ReaderStatisticsResponse.week:type_name -> reader.ReaderPeriodStats
+	32, // 30: reader.ReaderStatisticsResponse.month:type_name -> reader.ReaderPeriodStats
+	36, // 31: reader.ReaderStatisticsResponse.daily:type_name -> reader.DailyCount
+	35, // 32: reader.VisitStatisticsResponse.today:type_name -> reader.VisitPeriodStats
+	35, // 33: reader.VisitStatisticsResponse.yesterday:type_name -> reader.VisitPeriodStats
+	35, // 34: reader.VisitStatisticsResponse.week:type_name -> reader.VisitPeriodStats
+	35, // 35: reader.VisitStatisticsResponse.month:type_name -> reader.VisitPeriodStats
+	36, // 36: reader.VisitStatisticsResponse.daily:type_name -> reader.DailyCount
 	1,  // 37: reader.ReaderSvc.ReaderByTicketNumber:input_type -> reader.ByTicketNumberRequest
 	2,  // 38: reader.ReaderSvc.ReaderByGlobalTicketNumber:input_type -> reader.ByGlobalTicketNumberRequest
 	3,  // 39: reader.ReaderSvc.ReaderByBarcode:input_type -> reader.ByBarcodeRequest
@@ -2678,50 +2754,50 @@ var file_protobuf_reader_proto_depIdxs = []int32{
 	11, // 44: reader.ReaderSvc.ReaderDelete:input_type -> reader.ReaderDeleteRequest
 	12, // 45: reader.ReaderSvc.ReaderApprove:input_type -> reader.ReaderApproveRequest
 	14, // 46: reader.ReaderSvc.ReaderReject:input_type -> reader.ReaderRejectRequest
-	15, // 47: reader.ReaderSvc.ReaderRenewalRegistration:input_type -> reader.ReaderRenewalRegistrationRequest
-	26, // 48: reader.ReaderSvc.ReaderStatistics:input_type -> reader.StatisticsRequest
-	16, // 49: reader.VisitSvc.VisitCheckIn:input_type -> reader.VisitCheckInRequest
-	17, // 50: reader.VisitSvc.VisitCheckOut:input_type -> reader.VisitCheckOutRequest
-	18, // 51: reader.VisitSvc.VisitList:input_type -> reader.VisitListRequest
-	26, // 52: reader.VisitSvc.VisitStatistics:input_type -> reader.StatisticsRequest
-	20, // 53: reader.DictionarySvc.AcademicDegreeList:input_type -> reader.DictionaryListRequest
-	20, // 54: reader.DictionarySvc.CitizenshipList:input_type -> reader.DictionaryListRequest
-	20, // 55: reader.DictionarySvc.EducationList:input_type -> reader.DictionaryListRequest
-	20, // 56: reader.DictionarySvc.FacultyList:input_type -> reader.DictionaryListRequest
-	20, // 57: reader.DictionarySvc.InstitutionList:input_type -> reader.DictionaryListRequest
-	20, // 58: reader.DictionarySvc.NationalityList:input_type -> reader.DictionaryListRequest
-	20, // 59: reader.DictionarySvc.SexList:input_type -> reader.DictionaryListRequest
-	22, // 60: reader.DictionarySvc.SocialStatusList:input_type -> reader.SocialStatusListRequest
-	20, // 61: reader.DictionarySvc.SpecialityList:input_type -> reader.DictionaryListRequest
-	24, // 62: reader.DictionarySvc.TypeCardList:input_type -> reader.TypeCardListRequest
+	16, // 47: reader.ReaderSvc.ReaderRenewalRegistration:input_type -> reader.ReaderRenewalRegistrationRequest
+	27, // 48: reader.ReaderSvc.ReaderStatistics:input_type -> reader.StatisticsRequest
+	17, // 49: reader.VisitSvc.VisitCheckIn:input_type -> reader.VisitCheckInRequest
+	18, // 50: reader.VisitSvc.VisitCheckOut:input_type -> reader.VisitCheckOutRequest
+	19, // 51: reader.VisitSvc.VisitList:input_type -> reader.VisitListRequest
+	27, // 52: reader.VisitSvc.VisitStatistics:input_type -> reader.StatisticsRequest
+	21, // 53: reader.DictionarySvc.AcademicDegreeList:input_type -> reader.DictionaryListRequest
+	21, // 54: reader.DictionarySvc.CitizenshipList:input_type -> reader.DictionaryListRequest
+	21, // 55: reader.DictionarySvc.EducationList:input_type -> reader.DictionaryListRequest
+	21, // 56: reader.DictionarySvc.FacultyList:input_type -> reader.DictionaryListRequest
+	21, // 57: reader.DictionarySvc.InstitutionList:input_type -> reader.DictionaryListRequest
+	21, // 58: reader.DictionarySvc.NationalityList:input_type -> reader.DictionaryListRequest
+	21, // 59: reader.DictionarySvc.SexList:input_type -> reader.DictionaryListRequest
+	23, // 60: reader.DictionarySvc.SocialStatusList:input_type -> reader.SocialStatusListRequest
+	21, // 61: reader.DictionarySvc.SpecialityList:input_type -> reader.DictionaryListRequest
+	25, // 62: reader.DictionarySvc.TypeCardList:input_type -> reader.TypeCardListRequest
 	0,  // 63: reader.DictionarySvc.TypeCardById:input_type -> reader.EntityByIdRequest
-	40, // 64: reader.ReaderSvc.ReaderByTicketNumber:output_type -> reader.Reader
-	40, // 65: reader.ReaderSvc.ReaderByGlobalTicketNumber:output_type -> reader.Reader
-	40, // 66: reader.ReaderSvc.ReaderByBarcode:output_type -> reader.Reader
+	41, // 64: reader.ReaderSvc.ReaderByTicketNumber:output_type -> reader.Reader
+	41, // 65: reader.ReaderSvc.ReaderByGlobalTicketNumber:output_type -> reader.Reader
+	41, // 66: reader.ReaderSvc.ReaderByBarcode:output_type -> reader.Reader
 	5,  // 67: reader.ReaderSvc.ReaderList:output_type -> reader.ReaderListResponse
 	7,  // 68: reader.ReaderSvc.ReaderRegistration:output_type -> reader.ReaderRegistrationResponse
 	9,  // 69: reader.ReaderSvc.ReaderCreate:output_type -> reader.ReaderCreateResponse
-	48, // 70: reader.ReaderSvc.ReaderUpdate:output_type -> google.protobuf.Empty
-	48, // 71: reader.ReaderSvc.ReaderDelete:output_type -> google.protobuf.Empty
+	49, // 70: reader.ReaderSvc.ReaderUpdate:output_type -> google.protobuf.Empty
+	49, // 71: reader.ReaderSvc.ReaderDelete:output_type -> google.protobuf.Empty
 	13, // 72: reader.ReaderSvc.ReaderApprove:output_type -> reader.ReaderApproveResponse
-	48, // 73: reader.ReaderSvc.ReaderReject:output_type -> google.protobuf.Empty
-	48, // 74: reader.ReaderSvc.ReaderRenewalRegistration:output_type -> google.protobuf.Empty
-	36, // 75: reader.ReaderSvc.ReaderStatistics:output_type -> reader.ReaderStatisticsResponse
-	48, // 76: reader.VisitSvc.VisitCheckIn:output_type -> google.protobuf.Empty
-	48, // 77: reader.VisitSvc.VisitCheckOut:output_type -> google.protobuf.Empty
-	19, // 78: reader.VisitSvc.VisitList:output_type -> reader.VisitListResponse
-	37, // 79: reader.VisitSvc.VisitStatistics:output_type -> reader.VisitStatisticsResponse
-	21, // 80: reader.DictionarySvc.AcademicDegreeList:output_type -> reader.DictionaryListResponse
-	21, // 81: reader.DictionarySvc.CitizenshipList:output_type -> reader.DictionaryListResponse
-	21, // 82: reader.DictionarySvc.EducationList:output_type -> reader.DictionaryListResponse
-	21, // 83: reader.DictionarySvc.FacultyList:output_type -> reader.DictionaryListResponse
-	21, // 84: reader.DictionarySvc.InstitutionList:output_type -> reader.DictionaryListResponse
-	21, // 85: reader.DictionarySvc.NationalityList:output_type -> reader.DictionaryListResponse
-	21, // 86: reader.DictionarySvc.SexList:output_type -> reader.DictionaryListResponse
-	23, // 87: reader.DictionarySvc.SocialStatusList:output_type -> reader.SocialStatusListResponse
-	21, // 88: reader.DictionarySvc.SpecialityList:output_type -> reader.DictionaryListResponse
-	25, // 89: reader.DictionarySvc.TypeCardList:output_type -> reader.TypeCardListResponse
-	47, // 90: reader.DictionarySvc.TypeCardById:output_type -> reader.TypeCard
+	15, // 73: reader.ReaderSvc.ReaderReject:output_type -> reader.ReaderRejectResponse
+	49, // 74: reader.ReaderSvc.ReaderRenewalRegistration:output_type -> google.protobuf.Empty
+	37, // 75: reader.ReaderSvc.ReaderStatistics:output_type -> reader.ReaderStatisticsResponse
+	49, // 76: reader.VisitSvc.VisitCheckIn:output_type -> google.protobuf.Empty
+	49, // 77: reader.VisitSvc.VisitCheckOut:output_type -> google.protobuf.Empty
+	20, // 78: reader.VisitSvc.VisitList:output_type -> reader.VisitListResponse
+	38, // 79: reader.VisitSvc.VisitStatistics:output_type -> reader.VisitStatisticsResponse
+	22, // 80: reader.DictionarySvc.AcademicDegreeList:output_type -> reader.DictionaryListResponse
+	22, // 81: reader.DictionarySvc.CitizenshipList:output_type -> reader.DictionaryListResponse
+	22, // 82: reader.DictionarySvc.EducationList:output_type -> reader.DictionaryListResponse
+	22, // 83: reader.DictionarySvc.FacultyList:output_type -> reader.DictionaryListResponse
+	22, // 84: reader.DictionarySvc.InstitutionList:output_type -> reader.DictionaryListResponse
+	22, // 85: reader.DictionarySvc.NationalityList:output_type -> reader.DictionaryListResponse
+	22, // 86: reader.DictionarySvc.SexList:output_type -> reader.DictionaryListResponse
+	24, // 87: reader.DictionarySvc.SocialStatusList:output_type -> reader.SocialStatusListResponse
+	22, // 88: reader.DictionarySvc.SpecialityList:output_type -> reader.DictionaryListResponse
+	26, // 89: reader.DictionarySvc.TypeCardList:output_type -> reader.TypeCardListResponse
+	48, // 90: reader.DictionarySvc.TypeCardById:output_type -> reader.TypeCard
 	64, // [64:91] is the sub-list for method output_type
 	37, // [37:64] is the sub-list for method input_type
 	37, // [37:37] is the sub-list for extension type_name
@@ -2743,7 +2819,7 @@ func file_protobuf_reader_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protobuf_reader_proto_rawDesc), len(file_protobuf_reader_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   38,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   3,
 		},

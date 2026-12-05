@@ -43,7 +43,7 @@ type IManager interface {
 	PhotoByKey(ctx context.Context, photoKey string) ([]byte, error)
 	UploadPhoto(ctx context.Context, ticketNumber int64, photo []byte, userId int64) error
 	Approve(ctx context.Context, ticketNumber, userId int64) (*readerModel.ReaderApproveResult, error)
-	Reject(ctx context.Context, ticketNumber, userId int64) error
+	Reject(ctx context.Context, ticketNumber, userId int64) (*readerModel.ReaderRejectResult, error)
 	RenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error
 	// DashboardStatistics - для главного dashboard'а (решение пользователя,
 	// 2026-12-08). Называется не Statistics, чтобы не путать с
@@ -202,6 +202,16 @@ func (m *Manager) Approve(ctx context.Context, ticketNumber, userId int64) (*rea
 	if err != nil {
 		return nil, err
 	}
+	if result.AlreadyProcessed {
+		// Кто-то другой уже одобрил/отклонил/удалил эту заявку раньше нас
+		// (см. reader.Manager.Approve/readerApproveSql - защита от
+		// двойного одобрения, решение пользователя, 2026-12-15) - фото
+		// уже скопировано той, первой, попыткой (если вообще копировалось),
+		// повторно копировать/удалять из pendingStorage не нужно и
+		// небезопасно (second-ным запросом можно стереть уже
+		// отредактированный результат первого).
+		return result, nil
+	}
 	if reader_.PhotoKey != "" {
 		photo, err := m.pendingStorage.Download(ctx, reader_.PhotoKey)
 		if err != nil {
@@ -230,22 +240,26 @@ func (m *Manager) Approve(ctx context.Context, ticketNumber, userId int64) (*rea
 
 // Reject - отклонённая заявка в постоянный storage не копируется (см.
 // Approve), поэтому её фото из pendingStorage просто удаляем - дальше
-// оно уже не нужно.
-func (m *Manager) Reject(ctx context.Context, ticketNumber, userId int64) error {
+// оно уже не нужно. result.AlreadyProcessed - см. result.Status: если
+// кто-то другой успел обработать заявку первым (защита от гонки, решение
+// пользователя, 2026-12-15), пробовать удалить её pending-фото всё равно
+// безопасно (не фатально, если его уже нет - см. лог ниже).
+func (m *Manager) Reject(ctx context.Context, ticketNumber, userId int64) (*readerModel.ReaderRejectResult, error) {
 	ctx = withTenant(ctx)
 	reader_, err := m.cl.ReaderByTicketNumber(ctx, ticketNumber)
 	if err != nil {
-		return err
+		return nil, err
 	}
-	if err := m.cl.ReaderReject(ctx, ticketNumber, userId); err != nil {
-		return err
+	result, err := m.cl.ReaderReject(ctx, ticketNumber, userId)
+	if err != nil {
+		return nil, err
 	}
 	if reader_.PhotoKey != "" {
 		if err := m.pendingStorage.Delete(ctx, reader_.PhotoKey); err != nil {
 			log.Printf("[WARN] failed to delete pending photo %q after reject: %v", reader_.PhotoKey, err)
 		}
 	}
-	return nil
+	return result, nil
 }
 func (m *Manager) RenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error {
 	return m.cl.ReaderRenewalRegistration(withTenant(ctx), ticketNumber, years, months, days, userId)

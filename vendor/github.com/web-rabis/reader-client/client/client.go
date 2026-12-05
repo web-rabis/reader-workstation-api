@@ -37,7 +37,7 @@ type ReaderService interface {
 	ReaderDelete(ctx context.Context, ticketNumber, userId int64) error
 
 	ReaderApprove(ctx context.Context, ticketNumber, userId int64) (*model.ReaderApproveResult, error)
-	ReaderReject(ctx context.Context, ticketNumber, userId int64) error
+	ReaderReject(ctx context.Context, ticketNumber, userId int64) (*model.ReaderRejectResult, error)
 	ReaderRenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error
 	// ReaderStatistics - см. model.ReaderStatistics.
 	ReaderStatistics(ctx context.Context) (*model.ReaderStatistics, error)

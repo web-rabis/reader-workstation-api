@@ -2,6 +2,7 @@ package v1
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -41,6 +42,24 @@ func (res *Resource) approve(w http.ResponseWriter, r *http.Request) {
 		_ = render.Render(w, r, httperrors.Internal(err))
 		return
 	}
+	if result.AlreadyProcessed && result.Status != "active" {
+		// Защита от двойного одобрения (решение пользователя, 2026-12-15):
+		// кто-то другой уже обработал эту заявку между тем, как библиотекарь
+		// открыл её и нажал "Одобрить" - result при этом содержит её
+		// АКТУАЛЬНОЕ состояние (см. reader.Manager.Approve), не то, что
+		// пытался применить этот запрос. Если итоговый статус - НЕ "active"
+		// (т.е. кто-то другой отклонил/удалил, а не одобрил), это настоящий
+		// конфликт: желаемый этим запросом результат недостижим, сообщаем
+		// ошибкой. Если же статус - "active" (см. ветку ниже, в HTTP 200),
+		// это не конфликт - см. комментарий у Approve (решение
+		// пользователя, 2026-12-15: "а может сделать идемпотентным").
+		_ = render.Render(w, r, httperrors.Conflict(fmt.Errorf("reader %d already processed, current status: %s", result.TicketNumber, result.Status)))
+		return
+	}
+	// Approve идемпотентен (решение пользователя, 2026-12-15): если читатель
+	// уже "active" - неважно, эта попытка его только что одобрила, или кто-то
+	// другой успел раньше (AlreadyProcessed=true) - желаемый результат уже
+	// достигнут, это не ошибка, а успех с текущим (актуальным) состоянием.
 	response := dto.ApproveReaderResponse{
 		OldTicketNumber: result.OldTicketNumber,
 		Barcode:         result.Barcode,

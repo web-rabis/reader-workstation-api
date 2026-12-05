@@ -122,8 +122,8 @@ github.com/web-rabis/httperrors v0.0.0-20230828182436-93be23854738 h1:bjsfGcPZpu
 github.com/web-rabis/httperrors v0.0.0-20230828182436-93be23854738/go.mod h1:LRBhzsu6qMyoBjaWBzyN2uaVKHHEQ4zKCAtnoRQZ9LM=
 github.com/web-rabis/order-client v0.0.0-20260921181821-4305380e0002 h1:LNMbXFAePQg1F79LzzMdGvPiTNdAqpsQev7UyD95WzA=
 github.com/web-rabis/order-client v0.0.0-20260921181821-4305380e0002/go.mod h1:u7fNXbD1rm5u3jfBT/RwaI5dFGHPdWzuXjRiqfsSwLo=
-github.com/web-rabis/reader-client v0.1.0-beta7 h1:JsSAdH1GCuw+OYoxFPZ8+V30WCi9CGp0UeZb1i80w/k=
-github.com/web-rabis/reader-client v0.1.0-beta7/go.mod h1:6cx6AsVtAFWGQYIKRpRZaPsU+dpGARLExNkzJq4teSg=
+github.com/web-rabis/reader-client v0.1.0-beta8 h1:DFQLYHGCQepzUpJa1n9KP1PGb8HPQgUZIKxTcdrz/Is=
+github.com/web-rabis/reader-client v0.1.0-beta8/go.mod h1:6cx6AsVtAFWGQYIKRpRZaPsU+dpGARLExNkzJq4teSg=
 github.com/web-rabis/servers v0.0.0-20230808095603-66994ba613c7 h1:SITv0D//l05ybopn+4aNcx9b+oWzF7oVLGZsSXgyaPA=
 github.com/web-rabis/servers v0.0.0-20230808095603-66994ba613c7/go.mod h1:lDJjSb3jsfSHdY6/gA9YAev5Tja4p50sy6RL6WbMY9c=
 github.com/web-rabis/sso-client v0.0.0-20260902072025-6f0894046888 h1:8gtljRjjshTZBcPq/Kdxsducnx+wQPRs7SWRpjNbJa0=
