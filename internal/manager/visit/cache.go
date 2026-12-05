@@ -4,8 +4,6 @@ import (
 	"context"
 	"sync"
 	"time"
-
-	readerModel "github.com/web-rabis/reader-client/model"
 )
 
 // dashboardCacheTTL - см. reader.CachingManager.dashboardCacheTTL (тот же
@@ -20,7 +18,7 @@ type CachingManager struct {
 	IManager
 
 	mu        sync.Mutex
-	cached    *readerModel.VisitStatistics
+	cached    *EnrichedVisitStatistics
 	expiresAt time.Time
 }
 
@@ -28,7 +26,7 @@ func NewCachingManager(next IManager) *CachingManager {
 	return &CachingManager{IManager: next}
 }
 
-func (c *CachingManager) DashboardStatistics(ctx context.Context) (*readerModel.VisitStatistics, error) {
+func (c *CachingManager) DashboardStatistics(ctx context.Context) (*EnrichedVisitStatistics, error) {
 	c.mu.Lock()
 	if c.cached != nil && time.Now().Before(c.expiresAt) {
 		defer c.mu.Unlock()

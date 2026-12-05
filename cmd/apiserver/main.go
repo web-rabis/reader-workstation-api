@@ -197,7 +197,7 @@ func setupManagers(opts *config.APIServer, orderGrpcClient orderClient.Base, ebo
 		time.Hour*time.Duration(opts.RefreshTokenTTL))
 	userMan := user.NewUserManager(ssoGrpcClient.User())
 	dictMan := dictionary.NewManager(readerGrpcClient.DictionarySvc(), typeCardPhotoStorage)
-	readerMan := reader.NewCachingManager(reader.NewManager(readerGrpcClient.ReaderSvc(), photoStorage, pendingPhotoStorage))
+	readerMan := reader.NewCachingManager(reader.NewManager(readerGrpcClient.ReaderSvc(), photoStorage, pendingPhotoStorage, userMan))
 	orderMan := eorder.NewManager(orderGrpcClient.Order())
 	ebookMan := ebook.NewManager(ebookGrpcClient.EbookSvc())
 	// visit.Status оркестрирует reader/order/ebook (см.

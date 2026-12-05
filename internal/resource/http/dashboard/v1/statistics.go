@@ -6,16 +6,17 @@ import (
 	"github.com/go-chi/render"
 
 	"github.com/web-rabis/httperrors"
-	readerModel "github.com/web-rabis/reader-client/model"
+	"github.com/web-rabis/reader-workstation-api/internal/manager/reader"
+	"github.com/web-rabis/reader-workstation-api/internal/manager/visit"
 )
 
 type statisticsResponse struct {
-	Readers *readerModel.ReaderStatistics `json:"readers"`
-	Visits  *readerModel.VisitStatistics  `json:"visits"`
+	Readers *reader.EnrichedReaderStatistics `json:"readers"`
+	Visits  *visit.EnrichedVisitStatistics   `json:"visits"`
 }
 
 // @Summary Dashboard Statistics
-// @Description Reader/visit statistics for the main dashboard - counts over rolling yesterday(24h)/week(7d)/month(30d) windows, broken down by gender and age, plus reader source (online registration vs added by a librarian).
+// @Description Reader/visit statistics for the main dashboard - today (calendar day so far) plus completed yesterday/week/month calendar periods, broken down by gender/age, reader source (online vs librarian), librarian audit actions (renewal/edit/reject/delete), and who checked readers in/out - all with names resolved via sso.
 // @Accept json
 // @Produce json
 // @Tags Dashboard

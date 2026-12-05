@@ -4,9 +4,12 @@ import (
 	"context"
 	"errors"
 	"log"
+	"sync"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/web-rabis/reader-workstation-api/internal/manager/auth"
+	"github.com/web-rabis/reader-workstation-api/internal/manager/user"
 
 	readerCli "github.com/web-rabis/reader-client"
 	readerClient "github.com/web-rabis/reader-client/client"
@@ -45,17 +48,49 @@ type IManager interface {
 	// DashboardStatistics - для главного dashboard'а (решение пользователя,
 	// 2026-12-08). Называется не Statistics, чтобы не путать с
 	// visit.Manager.Statistics (today/inHall - другая сущность).
-	DashboardStatistics(ctx context.Context) (*readerModel.ReaderStatistics, error)
+	// EnrichedReaderStatistics (см. dashboard.go), а не reader-client'овский
+	// readerModel.ReaderStatistics напрямую - AuditByUser там обогащён
+	// именем библиотекаря (reader-сервис отдаёт только user_id, см.
+	// комментарий у reader.LibrarianAuditCounts в reader-client/model -
+	// решение пользователя, 2026-12-15: reader не должен ходить в другие
+	// сервисы, обогащение через sso делает именно reader-workstation-api).
+	DashboardStatistics(ctx context.Context) (*EnrichedReaderStatistics, error)
+	// LibrarianName - см. Manager.LibrarianName. Часть интерфейса, чтобы
+	// visit.Manager (которому передаётся reader.IManager, а не конкретный
+	// *Manager) мог переиспользовать тот же кеш имён библиотекарей для
+	// своего LibrarianVisitCounts.
+	LibrarianName(ctx context.Context, userId int64) string
 }
 
 type Manager struct {
 	cl             readerClient.ReaderService
 	storage        storage.Store
 	pendingStorage storage.Store
+	userMan        *user.Manager
+
+	// librarianNameMu/librarianNameCache - см. librarianName: имена
+	// библиотекарей меняются исключительно редко, поэтому кешируем их
+	// отдельно (и намного дольше, часами, см. librarianNameCacheTTL) от
+	// общего TTL-кеша дашборда (reader.CachingManager, 15 минут) - это
+	// снижает число обращений к sso даже если внешний кеш почему-то не
+	// сработал/отключён.
+	librarianNameMu    sync.Mutex
+	librarianNameCache map[int64]librarianNameCacheEntry
 }
 
-func NewManager(cl readerClient.ReaderService, store, pendingStore storage.Store) *Manager {
-	return &Manager{cl: cl, storage: store, pendingStorage: pendingStore}
+type librarianNameCacheEntry struct {
+	name      string
+	expiresAt time.Time
+}
+
+func NewManager(cl readerClient.ReaderService, store, pendingStore storage.Store, userMan *user.Manager) *Manager {
+	return &Manager{
+		cl:                 cl,
+		storage:            store,
+		pendingStorage:     pendingStore,
+		userMan:            userMan,
+		librarianNameCache: make(map[int64]librarianNameCacheEntry),
+	}
 }
 
 func (m *Manager) List(ctx context.Context, filter *readerModel.ReaderFilter, paging *readerModel.Paging) (int64, []*readerModel.Reader, error) {
@@ -215,10 +250,6 @@ func (m *Manager) Reject(ctx context.Context, ticketNumber, userId int64) error 
 func (m *Manager) RenewalRegistration(ctx context.Context, ticketNumber int64, years, months, days int, userId int64) error {
 	return m.cl.ReaderRenewalRegistration(withTenant(ctx), ticketNumber, years, months, days, userId)
 }
-func (m *Manager) DashboardStatistics(ctx context.Context) (*readerModel.ReaderStatistics, error) {
-	return m.cl.ReaderStatistics(withTenant(ctx))
-}
-
 func withTenant(ctx context.Context) context.Context {
 	return readerCli.WithTenant(ctx,
 		int64(ctx.Value(auth.LibraryIDKey).(float64)),

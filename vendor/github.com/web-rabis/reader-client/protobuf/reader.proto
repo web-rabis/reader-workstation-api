@@ -207,16 +207,38 @@ message AgeCount {
   string bucket = 1;
   int64 count = 2;
 }
+message AuditActionCounts {
+  int64 created = 1;
+  int64 approved = 2;
+  int64 renewed = 3;
+  int64 updated = 4;
+  int64 rejected = 5;
+  int64 deleted = 6;
+}
+message LibrarianAuditCounts {
+  int64 user_id = 1;
+  AuditActionCounts counts = 2;
+}
 message ReaderPeriodStats {
   int64 total = 1;
   int64 online = 2;
   int64 by_librarian = 3;
   repeated GenderCount by_gender = 4;
   repeated AgeCount by_age = 5;
+  // audit/audit_by_user - действия библиотекарей (reader_audit), не
+  // имена - см. reader.LibrarianAuditCounts: reader-сервис не ходит в
+  // sso, имя библиотекаря резолвит reader-workstation-api.
+  AuditActionCounts audit = 6;
+  repeated LibrarianAuditCounts audit_by_user = 7;
 }
 message HourCount {
   int32 hour = 1;
   int64 count = 2;
+}
+message LibrarianVisitCounts {
+  int64 user_id = 1;
+  int64 checked_in = 2;
+  int64 checked_out = 3;
 }
 message VisitPeriodStats {
   int64 total = 1;
@@ -226,6 +248,10 @@ message VisitPeriodStats {
   // Today всегда 0/пусто (решение пользователя, 2026-12-15).
   double avg_duration_minutes = 4;
   repeated HourCount by_hour = 5;
+  // by_user - кто оформил вход/выход, сырой user_id из sso (решение
+  // пользователя, 2026-12-15) - считается и для Today, см.
+  // reader.LibrarianVisitCounts.
+  repeated LibrarianVisitCounts by_user = 6;
 }
 message DailyCount {
   string date = 1;

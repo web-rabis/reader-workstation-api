@@ -99,7 +99,11 @@ type IManager interface {
 	CheckOutByTicketNumber(ctx context.Context, ticketNumber int64) error
 	// DashboardStatistics - для главного dashboard'а (решение пользователя,
 	// 2026-12-08), отдельно от Statistics (today/inHall).
-	DashboardStatistics(ctx context.Context) (*readerModel.VisitStatistics, error)
+	// EnrichedVisitStatistics (см. dashboard.go), а не readerModel.
+	// VisitStatistics напрямую - ByUser там обогащён именем библиотекаря
+	// (reader-сервис отдаёт только user_id) через reader.IManager.
+	// LibrarianName (решение пользователя, 2026-12-15).
+	DashboardStatistics(ctx context.Context) (*EnrichedVisitStatistics, error)
 }
 
 type Manager struct {
@@ -164,10 +168,6 @@ func (m *Manager) Statistics(ctx context.Context) (int64, int64, error) {
 		return 0, 0, err
 	}
 	return all, inHall, nil
-}
-
-func (m *Manager) DashboardStatistics(ctx context.Context) (*readerModel.VisitStatistics, error) {
-	return m.visitCl.VisitStatistics(withTenant(ctx))
 }
 
 func (m *Manager) CheckInByTicketNumber(ctx context.Context, ticketNumber int64) error {
