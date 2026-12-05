@@ -23,10 +23,17 @@ type ReaderPeriodStats struct {
 	ByGender    []GenderCount `json:"byGender"`
 	ByAge       []AgeCount    `json:"byAge"`
 }
+type HourCount struct {
+	Hour  int32 `json:"hour"`
+	Count int64 `json:"count"`
+}
 type VisitPeriodStats struct {
 	Total    int64         `json:"total"`
 	ByGender []GenderCount `json:"byGender"`
 	ByAge    []AgeCount    `json:"byAge"`
+
+	AvgDurationMinutes float64     `json:"avgDurationMinutes"`
+	ByHour             []HourCount `json:"byHour"`
 }
 type DailyCount struct {
 	Date  string `json:"date"`
@@ -77,14 +84,23 @@ func readerPeriodStatsFromProto(p *protobuf.ReaderPeriodStats) ReaderPeriodStats
 		ByAge:       ageCountListFromProto(p.ByAge),
 	}
 }
+func hourCountListFromProto(l []*protobuf.HourCount) []HourCount {
+	result := make([]HourCount, len(l))
+	for i, v := range l {
+		result[i] = HourCount{Hour: v.Hour, Count: v.Count}
+	}
+	return result
+}
 func visitPeriodStatsFromProto(p *protobuf.VisitPeriodStats) VisitPeriodStats {
 	if p == nil {
 		return VisitPeriodStats{}
 	}
 	return VisitPeriodStats{
-		Total:    p.Total,
-		ByGender: genderCountListFromProto(p.ByGender),
-		ByAge:    ageCountListFromProto(p.ByAge),
+		Total:              p.Total,
+		ByGender:           genderCountListFromProto(p.ByGender),
+		ByAge:              ageCountListFromProto(p.ByAge),
+		AvgDurationMinutes: p.AvgDurationMinutes,
+		ByHour:             hourCountListFromProto(p.ByHour),
 	}
 }
 func dailyCountListFromProto(l []*protobuf.DailyCount) []DailyCount {

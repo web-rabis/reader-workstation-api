@@ -214,10 +214,18 @@ message ReaderPeriodStats {
   repeated GenderCount by_gender = 4;
   repeated AgeCount by_age = 5;
 }
+message HourCount {
+  int32 hour = 1;
+  int64 count = 2;
+}
 message VisitPeriodStats {
   int64 total = 1;
   repeated GenderCount by_gender = 2;
   repeated AgeCount by_age = 3;
+  // avg_duration_minutes/by_hour - только для Yesterday/Week/Month, у
+  // Today всегда 0/пусто (решение пользователя, 2026-12-15).
+  double avg_duration_minutes = 4;
+  repeated HourCount by_hour = 5;
 }
 message DailyCount {
   string date = 1;

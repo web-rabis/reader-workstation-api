@@ -1772,18 +1772,74 @@ func (x *ReaderPeriodStats) GetByAge() []*AgeCount {
 	return nil
 }
 
-type VisitPeriodStats struct {
+type HourCount struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Total         int64                  `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
-	ByGender      []*GenderCount         `protobuf:"bytes,2,rep,name=by_gender,json=byGender,proto3" json:"by_gender,omitempty"`
-	ByAge         []*AgeCount            `protobuf:"bytes,3,rep,name=by_age,json=byAge,proto3" json:"by_age,omitempty"`
+	Hour          int32                  `protobuf:"varint,1,opt,name=hour,proto3" json:"hour,omitempty"`
+	Count         int64                  `protobuf:"varint,2,opt,name=count,proto3" json:"count,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
+func (x *HourCount) Reset() {
+	*x = HourCount{}
+	mi := &file_protobuf_reader_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HourCount) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HourCount) ProtoMessage() {}
+
+func (x *HourCount) ProtoReflect() protoreflect.Message {
+	mi := &file_protobuf_reader_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HourCount.ProtoReflect.Descriptor instead.
+func (*HourCount) Descriptor() ([]byte, []int) {
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *HourCount) GetHour() int32 {
+	if x != nil {
+		return x.Hour
+	}
+	return 0
+}
+
+func (x *HourCount) GetCount() int64 {
+	if x != nil {
+		return x.Count
+	}
+	return 0
+}
+
+type VisitPeriodStats struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Total    int64                  `protobuf:"varint,1,opt,name=total,proto3" json:"total,omitempty"`
+	ByGender []*GenderCount         `protobuf:"bytes,2,rep,name=by_gender,json=byGender,proto3" json:"by_gender,omitempty"`
+	ByAge    []*AgeCount            `protobuf:"bytes,3,rep,name=by_age,json=byAge,proto3" json:"by_age,omitempty"`
+	// avg_duration_minutes/by_hour - только для Yesterday/Week/Month, у
+	// Today всегда 0/пусто (решение пользователя, 2026-12-15).
+	AvgDurationMinutes float64      `protobuf:"fixed64,4,opt,name=avg_duration_minutes,json=avgDurationMinutes,proto3" json:"avg_duration_minutes,omitempty"`
+	ByHour             []*HourCount `protobuf:"bytes,5,rep,name=by_hour,json=byHour,proto3" json:"by_hour,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
 func (x *VisitPeriodStats) Reset() {
 	*x = VisitPeriodStats{}
-	mi := &file_protobuf_reader_proto_msgTypes[30]
+	mi := &file_protobuf_reader_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1795,7 +1851,7 @@ func (x *VisitPeriodStats) String() string {
 func (*VisitPeriodStats) ProtoMessage() {}
 
 func (x *VisitPeriodStats) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[30]
+	mi := &file_protobuf_reader_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1808,7 +1864,7 @@ func (x *VisitPeriodStats) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VisitPeriodStats.ProtoReflect.Descriptor instead.
 func (*VisitPeriodStats) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{30}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *VisitPeriodStats) GetTotal() int64 {
@@ -1832,6 +1888,20 @@ func (x *VisitPeriodStats) GetByAge() []*AgeCount {
 	return nil
 }
 
+func (x *VisitPeriodStats) GetAvgDurationMinutes() float64 {
+	if x != nil {
+		return x.AvgDurationMinutes
+	}
+	return 0
+}
+
+func (x *VisitPeriodStats) GetByHour() []*HourCount {
+	if x != nil {
+		return x.ByHour
+	}
+	return nil
+}
+
 type DailyCount struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Date          string                 `protobuf:"bytes,1,opt,name=date,proto3" json:"date,omitempty"`
@@ -1842,7 +1912,7 @@ type DailyCount struct {
 
 func (x *DailyCount) Reset() {
 	*x = DailyCount{}
-	mi := &file_protobuf_reader_proto_msgTypes[31]
+	mi := &file_protobuf_reader_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1854,7 +1924,7 @@ func (x *DailyCount) String() string {
 func (*DailyCount) ProtoMessage() {}
 
 func (x *DailyCount) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[31]
+	mi := &file_protobuf_reader_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1867,7 +1937,7 @@ func (x *DailyCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DailyCount.ProtoReflect.Descriptor instead.
 func (*DailyCount) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{31}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *DailyCount) GetDate() string {
@@ -1899,7 +1969,7 @@ type ReaderStatisticsResponse struct {
 
 func (x *ReaderStatisticsResponse) Reset() {
 	*x = ReaderStatisticsResponse{}
-	mi := &file_protobuf_reader_proto_msgTypes[32]
+	mi := &file_protobuf_reader_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1911,7 +1981,7 @@ func (x *ReaderStatisticsResponse) String() string {
 func (*ReaderStatisticsResponse) ProtoMessage() {}
 
 func (x *ReaderStatisticsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[32]
+	mi := &file_protobuf_reader_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1924,7 +1994,7 @@ func (x *ReaderStatisticsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReaderStatisticsResponse.ProtoReflect.Descriptor instead.
 func (*ReaderStatisticsResponse) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{32}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ReaderStatisticsResponse) GetToday() *ReaderPeriodStats {
@@ -1989,7 +2059,7 @@ type VisitStatisticsResponse struct {
 
 func (x *VisitStatisticsResponse) Reset() {
 	*x = VisitStatisticsResponse{}
-	mi := &file_protobuf_reader_proto_msgTypes[33]
+	mi := &file_protobuf_reader_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2001,7 +2071,7 @@ func (x *VisitStatisticsResponse) String() string {
 func (*VisitStatisticsResponse) ProtoMessage() {}
 
 func (x *VisitStatisticsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_protobuf_reader_proto_msgTypes[33]
+	mi := &file_protobuf_reader_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2014,7 +2084,7 @@ func (x *VisitStatisticsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VisitStatisticsResponse.ProtoReflect.Descriptor instead.
 func (*VisitStatisticsResponse) Descriptor() ([]byte, []int) {
-	return file_protobuf_reader_proto_rawDescGZIP(), []int{33}
+	return file_protobuf_reader_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *VisitStatisticsResponse) GetToday() *VisitPeriodStats {
@@ -2191,11 +2261,16 @@ const file_protobuf_reader_proto_rawDesc = "" +
 	"\x06online\x18\x02 \x01(\x03R\x06online\x12!\n" +
 	"\fby_librarian\x18\x03 \x01(\x03R\vbyLibrarian\x120\n" +
 	"\tby_gender\x18\x04 \x03(\v2\x13.reader.GenderCountR\bbyGender\x12'\n" +
-	"\x06by_age\x18\x05 \x03(\v2\x10.reader.AgeCountR\x05byAge\"\x83\x01\n" +
+	"\x06by_age\x18\x05 \x03(\v2\x10.reader.AgeCountR\x05byAge\"5\n" +
+	"\tHourCount\x12\x12\n" +
+	"\x04hour\x18\x01 \x01(\x05R\x04hour\x12\x14\n" +
+	"\x05count\x18\x02 \x01(\x03R\x05count\"\xe1\x01\n" +
 	"\x10VisitPeriodStats\x12\x14\n" +
 	"\x05total\x18\x01 \x01(\x03R\x05total\x120\n" +
 	"\tby_gender\x18\x02 \x03(\v2\x13.reader.GenderCountR\bbyGender\x12'\n" +
-	"\x06by_age\x18\x03 \x03(\v2\x10.reader.AgeCountR\x05byAge\"6\n" +
+	"\x06by_age\x18\x03 \x03(\v2\x10.reader.AgeCountR\x05byAge\x120\n" +
+	"\x14avg_duration_minutes\x18\x04 \x01(\x01R\x12avgDurationMinutes\x12*\n" +
+	"\aby_hour\x18\x05 \x03(\v2\x11.reader.HourCountR\x06byHour\"6\n" +
 	"\n" +
 	"DailyCount\x12\x12\n" +
 	"\x04date\x18\x01 \x01(\tR\x04date\x12\x14\n" +
@@ -2258,7 +2333,7 @@ func file_protobuf_reader_proto_rawDescGZIP() []byte {
 	return file_protobuf_reader_proto_rawDescData
 }
 
-var file_protobuf_reader_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_protobuf_reader_proto_msgTypes = make([]protoimpl.MessageInfo, 35)
 var file_protobuf_reader_proto_goTypes = []any{
 	(*EntityByIdRequest)(nil),                // 0: reader.EntityByIdRequest
 	(*ByTicketNumberRequest)(nil),            // 1: reader.ByTicketNumberRequest
@@ -2290,114 +2365,116 @@ var file_protobuf_reader_proto_goTypes = []any{
 	(*GenderCount)(nil),                      // 27: reader.GenderCount
 	(*AgeCount)(nil),                         // 28: reader.AgeCount
 	(*ReaderPeriodStats)(nil),                // 29: reader.ReaderPeriodStats
-	(*VisitPeriodStats)(nil),                 // 30: reader.VisitPeriodStats
-	(*DailyCount)(nil),                       // 31: reader.DailyCount
-	(*ReaderStatisticsResponse)(nil),         // 32: reader.ReaderStatisticsResponse
-	(*VisitStatisticsResponse)(nil),          // 33: reader.VisitStatisticsResponse
-	(*ReaderFilter)(nil),                     // 34: reader.ReaderFilter
-	(*Paging)(nil),                           // 35: reader.Paging
-	(*Reader)(nil),                           // 36: reader.Reader
-	(*timestamppb.Timestamp)(nil),            // 37: google.protobuf.Timestamp
-	(*User)(nil),                             // 38: reader.User
-	(*VisitFilter)(nil),                      // 39: reader.VisitFilter
-	(*Visit)(nil),                            // 40: reader.Visit
-	(*Dictionary)(nil),                       // 41: reader.Dictionary
-	(*SocialStatus)(nil),                     // 42: reader.SocialStatus
-	(*TypeCard)(nil),                         // 43: reader.TypeCard
-	(*emptypb.Empty)(nil),                    // 44: google.protobuf.Empty
+	(*HourCount)(nil),                        // 30: reader.HourCount
+	(*VisitPeriodStats)(nil),                 // 31: reader.VisitPeriodStats
+	(*DailyCount)(nil),                       // 32: reader.DailyCount
+	(*ReaderStatisticsResponse)(nil),         // 33: reader.ReaderStatisticsResponse
+	(*VisitStatisticsResponse)(nil),          // 34: reader.VisitStatisticsResponse
+	(*ReaderFilter)(nil),                     // 35: reader.ReaderFilter
+	(*Paging)(nil),                           // 36: reader.Paging
+	(*Reader)(nil),                           // 37: reader.Reader
+	(*timestamppb.Timestamp)(nil),            // 38: google.protobuf.Timestamp
+	(*User)(nil),                             // 39: reader.User
+	(*VisitFilter)(nil),                      // 40: reader.VisitFilter
+	(*Visit)(nil),                            // 41: reader.Visit
+	(*Dictionary)(nil),                       // 42: reader.Dictionary
+	(*SocialStatus)(nil),                     // 43: reader.SocialStatus
+	(*TypeCard)(nil),                         // 44: reader.TypeCard
+	(*emptypb.Empty)(nil),                    // 45: google.protobuf.Empty
 }
 var file_protobuf_reader_proto_depIdxs = []int32{
-	34, // 0: reader.ReaderListRequest.filters:type_name -> reader.ReaderFilter
-	35, // 1: reader.ReaderListRequest.paging:type_name -> reader.Paging
-	36, // 2: reader.ReaderListResponse.result:type_name -> reader.Reader
-	37, // 3: reader.ReaderRegistrationRequest.birth_date:type_name -> google.protobuf.Timestamp
-	36, // 4: reader.ReaderCreateRequest.reader:type_name -> reader.Reader
-	36, // 5: reader.ReaderUpdateRequest.reader:type_name -> reader.Reader
-	37, // 6: reader.ReaderApproveResponse.expirationD_date:type_name -> google.protobuf.Timestamp
-	38, // 7: reader.VisitCheckInRequest.user:type_name -> reader.User
-	38, // 8: reader.VisitCheckOutRequest.user:type_name -> reader.User
-	39, // 9: reader.VisitListRequest.filters:type_name -> reader.VisitFilter
-	35, // 10: reader.VisitListRequest.paging:type_name -> reader.Paging
-	40, // 11: reader.VisitListResponse.result:type_name -> reader.Visit
-	35, // 12: reader.DictionaryListRequest.paging:type_name -> reader.Paging
-	41, // 13: reader.DictionaryListResponse.result:type_name -> reader.Dictionary
-	35, // 14: reader.SocialStatusListRequest.paging:type_name -> reader.Paging
-	42, // 15: reader.SocialStatusListResponse.result:type_name -> reader.SocialStatus
-	35, // 16: reader.TypeCardListRequest.paging:type_name -> reader.Paging
-	43, // 17: reader.TypeCardListResponse.result:type_name -> reader.TypeCard
+	35, // 0: reader.ReaderListRequest.filters:type_name -> reader.ReaderFilter
+	36, // 1: reader.ReaderListRequest.paging:type_name -> reader.Paging
+	37, // 2: reader.ReaderListResponse.result:type_name -> reader.Reader
+	38, // 3: reader.ReaderRegistrationRequest.birth_date:type_name -> google.protobuf.Timestamp
+	37, // 4: reader.ReaderCreateRequest.reader:type_name -> reader.Reader
+	37, // 5: reader.ReaderUpdateRequest.reader:type_name -> reader.Reader
+	38, // 6: reader.ReaderApproveResponse.expirationD_date:type_name -> google.protobuf.Timestamp
+	39, // 7: reader.VisitCheckInRequest.user:type_name -> reader.User
+	39, // 8: reader.VisitCheckOutRequest.user:type_name -> reader.User
+	40, // 9: reader.VisitListRequest.filters:type_name -> reader.VisitFilter
+	36, // 10: reader.VisitListRequest.paging:type_name -> reader.Paging
+	41, // 11: reader.VisitListResponse.result:type_name -> reader.Visit
+	36, // 12: reader.DictionaryListRequest.paging:type_name -> reader.Paging
+	42, // 13: reader.DictionaryListResponse.result:type_name -> reader.Dictionary
+	36, // 14: reader.SocialStatusListRequest.paging:type_name -> reader.Paging
+	43, // 15: reader.SocialStatusListResponse.result:type_name -> reader.SocialStatus
+	36, // 16: reader.TypeCardListRequest.paging:type_name -> reader.Paging
+	44, // 17: reader.TypeCardListResponse.result:type_name -> reader.TypeCard
 	27, // 18: reader.ReaderPeriodStats.by_gender:type_name -> reader.GenderCount
 	28, // 19: reader.ReaderPeriodStats.by_age:type_name -> reader.AgeCount
 	27, // 20: reader.VisitPeriodStats.by_gender:type_name -> reader.GenderCount
 	28, // 21: reader.VisitPeriodStats.by_age:type_name -> reader.AgeCount
-	29, // 22: reader.ReaderStatisticsResponse.today:type_name -> reader.ReaderPeriodStats
-	29, // 23: reader.ReaderStatisticsResponse.yesterday:type_name -> reader.ReaderPeriodStats
-	29, // 24: reader.ReaderStatisticsResponse.week:type_name -> reader.ReaderPeriodStats
-	29, // 25: reader.ReaderStatisticsResponse.month:type_name -> reader.ReaderPeriodStats
-	31, // 26: reader.ReaderStatisticsResponse.daily:type_name -> reader.DailyCount
-	30, // 27: reader.VisitStatisticsResponse.today:type_name -> reader.VisitPeriodStats
-	30, // 28: reader.VisitStatisticsResponse.yesterday:type_name -> reader.VisitPeriodStats
-	30, // 29: reader.VisitStatisticsResponse.week:type_name -> reader.VisitPeriodStats
-	30, // 30: reader.VisitStatisticsResponse.month:type_name -> reader.VisitPeriodStats
-	31, // 31: reader.VisitStatisticsResponse.daily:type_name -> reader.DailyCount
-	1,  // 32: reader.ReaderSvc.ReaderByTicketNumber:input_type -> reader.ByTicketNumberRequest
-	2,  // 33: reader.ReaderSvc.ReaderByGlobalTicketNumber:input_type -> reader.ByGlobalTicketNumberRequest
-	3,  // 34: reader.ReaderSvc.ReaderByBarcode:input_type -> reader.ByBarcodeRequest
-	4,  // 35: reader.ReaderSvc.ReaderList:input_type -> reader.ReaderListRequest
-	6,  // 36: reader.ReaderSvc.ReaderRegistration:input_type -> reader.ReaderRegistrationRequest
-	8,  // 37: reader.ReaderSvc.ReaderCreate:input_type -> reader.ReaderCreateRequest
-	10, // 38: reader.ReaderSvc.ReaderUpdate:input_type -> reader.ReaderUpdateRequest
-	11, // 39: reader.ReaderSvc.ReaderDelete:input_type -> reader.ReaderDeleteRequest
-	12, // 40: reader.ReaderSvc.ReaderApprove:input_type -> reader.ReaderApproveRequest
-	14, // 41: reader.ReaderSvc.ReaderReject:input_type -> reader.ReaderRejectRequest
-	15, // 42: reader.ReaderSvc.ReaderRenewalRegistration:input_type -> reader.ReaderRenewalRegistrationRequest
-	26, // 43: reader.ReaderSvc.ReaderStatistics:input_type -> reader.StatisticsRequest
-	16, // 44: reader.VisitSvc.VisitCheckIn:input_type -> reader.VisitCheckInRequest
-	17, // 45: reader.VisitSvc.VisitCheckOut:input_type -> reader.VisitCheckOutRequest
-	18, // 46: reader.VisitSvc.VisitList:input_type -> reader.VisitListRequest
-	26, // 47: reader.VisitSvc.VisitStatistics:input_type -> reader.StatisticsRequest
-	20, // 48: reader.DictionarySvc.AcademicDegreeList:input_type -> reader.DictionaryListRequest
-	20, // 49: reader.DictionarySvc.CitizenshipList:input_type -> reader.DictionaryListRequest
-	20, // 50: reader.DictionarySvc.EducationList:input_type -> reader.DictionaryListRequest
-	20, // 51: reader.DictionarySvc.FacultyList:input_type -> reader.DictionaryListRequest
-	20, // 52: reader.DictionarySvc.InstitutionList:input_type -> reader.DictionaryListRequest
-	20, // 53: reader.DictionarySvc.NationalityList:input_type -> reader.DictionaryListRequest
-	20, // 54: reader.DictionarySvc.SexList:input_type -> reader.DictionaryListRequest
-	22, // 55: reader.DictionarySvc.SocialStatusList:input_type -> reader.SocialStatusListRequest
-	20, // 56: reader.DictionarySvc.SpecialityList:input_type -> reader.DictionaryListRequest
-	24, // 57: reader.DictionarySvc.TypeCardList:input_type -> reader.TypeCardListRequest
-	0,  // 58: reader.DictionarySvc.TypeCardById:input_type -> reader.EntityByIdRequest
-	36, // 59: reader.ReaderSvc.ReaderByTicketNumber:output_type -> reader.Reader
-	36, // 60: reader.ReaderSvc.ReaderByGlobalTicketNumber:output_type -> reader.Reader
-	36, // 61: reader.ReaderSvc.ReaderByBarcode:output_type -> reader.Reader
-	5,  // 62: reader.ReaderSvc.ReaderList:output_type -> reader.ReaderListResponse
-	7,  // 63: reader.ReaderSvc.ReaderRegistration:output_type -> reader.ReaderRegistrationResponse
-	9,  // 64: reader.ReaderSvc.ReaderCreate:output_type -> reader.ReaderCreateResponse
-	44, // 65: reader.ReaderSvc.ReaderUpdate:output_type -> google.protobuf.Empty
-	44, // 66: reader.ReaderSvc.ReaderDelete:output_type -> google.protobuf.Empty
-	13, // 67: reader.ReaderSvc.ReaderApprove:output_type -> reader.ReaderApproveResponse
-	44, // 68: reader.ReaderSvc.ReaderReject:output_type -> google.protobuf.Empty
-	44, // 69: reader.ReaderSvc.ReaderRenewalRegistration:output_type -> google.protobuf.Empty
-	32, // 70: reader.ReaderSvc.ReaderStatistics:output_type -> reader.ReaderStatisticsResponse
-	44, // 71: reader.VisitSvc.VisitCheckIn:output_type -> google.protobuf.Empty
-	44, // 72: reader.VisitSvc.VisitCheckOut:output_type -> google.protobuf.Empty
-	19, // 73: reader.VisitSvc.VisitList:output_type -> reader.VisitListResponse
-	33, // 74: reader.VisitSvc.VisitStatistics:output_type -> reader.VisitStatisticsResponse
-	21, // 75: reader.DictionarySvc.AcademicDegreeList:output_type -> reader.DictionaryListResponse
-	21, // 76: reader.DictionarySvc.CitizenshipList:output_type -> reader.DictionaryListResponse
-	21, // 77: reader.DictionarySvc.EducationList:output_type -> reader.DictionaryListResponse
-	21, // 78: reader.DictionarySvc.FacultyList:output_type -> reader.DictionaryListResponse
-	21, // 79: reader.DictionarySvc.InstitutionList:output_type -> reader.DictionaryListResponse
-	21, // 80: reader.DictionarySvc.NationalityList:output_type -> reader.DictionaryListResponse
-	21, // 81: reader.DictionarySvc.SexList:output_type -> reader.DictionaryListResponse
-	23, // 82: reader.DictionarySvc.SocialStatusList:output_type -> reader.SocialStatusListResponse
-	21, // 83: reader.DictionarySvc.SpecialityList:output_type -> reader.DictionaryListResponse
-	25, // 84: reader.DictionarySvc.TypeCardList:output_type -> reader.TypeCardListResponse
-	43, // 85: reader.DictionarySvc.TypeCardById:output_type -> reader.TypeCard
-	59, // [59:86] is the sub-list for method output_type
-	32, // [32:59] is the sub-list for method input_type
-	32, // [32:32] is the sub-list for extension type_name
-	32, // [32:32] is the sub-list for extension extendee
-	0,  // [0:32] is the sub-list for field type_name
+	30, // 22: reader.VisitPeriodStats.by_hour:type_name -> reader.HourCount
+	29, // 23: reader.ReaderStatisticsResponse.today:type_name -> reader.ReaderPeriodStats
+	29, // 24: reader.ReaderStatisticsResponse.yesterday:type_name -> reader.ReaderPeriodStats
+	29, // 25: reader.ReaderStatisticsResponse.week:type_name -> reader.ReaderPeriodStats
+	29, // 26: reader.ReaderStatisticsResponse.month:type_name -> reader.ReaderPeriodStats
+	32, // 27: reader.ReaderStatisticsResponse.daily:type_name -> reader.DailyCount
+	31, // 28: reader.VisitStatisticsResponse.today:type_name -> reader.VisitPeriodStats
+	31, // 29: reader.VisitStatisticsResponse.yesterday:type_name -> reader.VisitPeriodStats
+	31, // 30: reader.VisitStatisticsResponse.week:type_name -> reader.VisitPeriodStats
+	31, // 31: reader.VisitStatisticsResponse.month:type_name -> reader.VisitPeriodStats
+	32, // 32: reader.VisitStatisticsResponse.daily:type_name -> reader.DailyCount
+	1,  // 33: reader.ReaderSvc.ReaderByTicketNumber:input_type -> reader.ByTicketNumberRequest
+	2,  // 34: reader.ReaderSvc.ReaderByGlobalTicketNumber:input_type -> reader.ByGlobalTicketNumberRequest
+	3,  // 35: reader.ReaderSvc.ReaderByBarcode:input_type -> reader.ByBarcodeRequest
+	4,  // 36: reader.ReaderSvc.ReaderList:input_type -> reader.ReaderListRequest
+	6,  // 37: reader.ReaderSvc.ReaderRegistration:input_type -> reader.ReaderRegistrationRequest
+	8,  // 38: reader.ReaderSvc.ReaderCreate:input_type -> reader.ReaderCreateRequest
+	10, // 39: reader.ReaderSvc.ReaderUpdate:input_type -> reader.ReaderUpdateRequest
+	11, // 40: reader.ReaderSvc.ReaderDelete:input_type -> reader.ReaderDeleteRequest
+	12, // 41: reader.ReaderSvc.ReaderApprove:input_type -> reader.ReaderApproveRequest
+	14, // 42: reader.ReaderSvc.ReaderReject:input_type -> reader.ReaderRejectRequest
+	15, // 43: reader.ReaderSvc.ReaderRenewalRegistration:input_type -> reader.ReaderRenewalRegistrationRequest
+	26, // 44: reader.ReaderSvc.ReaderStatistics:input_type -> reader.StatisticsRequest
+	16, // 45: reader.VisitSvc.VisitCheckIn:input_type -> reader.VisitCheckInRequest
+	17, // 46: reader.VisitSvc.VisitCheckOut:input_type -> reader.VisitCheckOutRequest
+	18, // 47: reader.VisitSvc.VisitList:input_type -> reader.VisitListRequest
+	26, // 48: reader.VisitSvc.VisitStatistics:input_type -> reader.StatisticsRequest
+	20, // 49: reader.DictionarySvc.AcademicDegreeList:input_type -> reader.DictionaryListRequest
+	20, // 50: reader.DictionarySvc.CitizenshipList:input_type -> reader.DictionaryListRequest
+	20, // 51: reader.DictionarySvc.EducationList:input_type -> reader.DictionaryListRequest
+	20, // 52: reader.DictionarySvc.FacultyList:input_type -> reader.DictionaryListRequest
+	20, // 53: reader.DictionarySvc.InstitutionList:input_type -> reader.DictionaryListRequest
+	20, // 54: reader.DictionarySvc.NationalityList:input_type -> reader.DictionaryListRequest
+	20, // 55: reader.DictionarySvc.SexList:input_type -> reader.DictionaryListRequest
+	22, // 56: reader.DictionarySvc.SocialStatusList:input_type -> reader.SocialStatusListRequest
+	20, // 57: reader.DictionarySvc.SpecialityList:input_type -> reader.DictionaryListRequest
+	24, // 58: reader.DictionarySvc.TypeCardList:input_type -> reader.TypeCardListRequest
+	0,  // 59: reader.DictionarySvc.TypeCardById:input_type -> reader.EntityByIdRequest
+	37, // 60: reader.ReaderSvc.ReaderByTicketNumber:output_type -> reader.Reader
+	37, // 61: reader.ReaderSvc.ReaderByGlobalTicketNumber:output_type -> reader.Reader
+	37, // 62: reader.ReaderSvc.ReaderByBarcode:output_type -> reader.Reader
+	5,  // 63: reader.ReaderSvc.ReaderList:output_type -> reader.ReaderListResponse
+	7,  // 64: reader.ReaderSvc.ReaderRegistration:output_type -> reader.ReaderRegistrationResponse
+	9,  // 65: reader.ReaderSvc.ReaderCreate:output_type -> reader.ReaderCreateResponse
+	45, // 66: reader.ReaderSvc.ReaderUpdate:output_type -> google.protobuf.Empty
+	45, // 67: reader.ReaderSvc.ReaderDelete:output_type -> google.protobuf.Empty
+	13, // 68: reader.ReaderSvc.ReaderApprove:output_type -> reader.ReaderApproveResponse
+	45, // 69: reader.ReaderSvc.ReaderReject:output_type -> google.protobuf.Empty
+	45, // 70: reader.ReaderSvc.ReaderRenewalRegistration:output_type -> google.protobuf.Empty
+	33, // 71: reader.ReaderSvc.ReaderStatistics:output_type -> reader.ReaderStatisticsResponse
+	45, // 72: reader.VisitSvc.VisitCheckIn:output_type -> google.protobuf.Empty
+	45, // 73: reader.VisitSvc.VisitCheckOut:output_type -> google.protobuf.Empty
+	19, // 74: reader.VisitSvc.VisitList:output_type -> reader.VisitListResponse
+	34, // 75: reader.VisitSvc.VisitStatistics:output_type -> reader.VisitStatisticsResponse
+	21, // 76: reader.DictionarySvc.AcademicDegreeList:output_type -> reader.DictionaryListResponse
+	21, // 77: reader.DictionarySvc.CitizenshipList:output_type -> reader.DictionaryListResponse
+	21, // 78: reader.DictionarySvc.EducationList:output_type -> reader.DictionaryListResponse
+	21, // 79: reader.DictionarySvc.FacultyList:output_type -> reader.DictionaryListResponse
+	21, // 80: reader.DictionarySvc.InstitutionList:output_type -> reader.DictionaryListResponse
+	21, // 81: reader.DictionarySvc.NationalityList:output_type -> reader.DictionaryListResponse
+	21, // 82: reader.DictionarySvc.SexList:output_type -> reader.DictionaryListResponse
+	23, // 83: reader.DictionarySvc.SocialStatusList:output_type -> reader.SocialStatusListResponse
+	21, // 84: reader.DictionarySvc.SpecialityList:output_type -> reader.DictionaryListResponse
+	25, // 85: reader.DictionarySvc.TypeCardList:output_type -> reader.TypeCardListResponse
+	44, // 86: reader.DictionarySvc.TypeCardById:output_type -> reader.TypeCard
+	60, // [60:87] is the sub-list for method output_type
+	33, // [33:60] is the sub-list for method input_type
+	33, // [33:33] is the sub-list for extension type_name
+	33, // [33:33] is the sub-list for extension extendee
+	0,  // [0:33] is the sub-list for field type_name
 }
 
 func init() { file_protobuf_reader_proto_init() }
@@ -2414,7 +2491,7 @@ func file_protobuf_reader_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_protobuf_reader_proto_rawDesc), len(file_protobuf_reader_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   34,
+			NumMessages:   35,
 			NumExtensions: 0,
 			NumServices:   3,
 		},
