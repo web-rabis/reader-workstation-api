@@ -35,7 +35,10 @@ type EnrichedVisitStatistics struct {
 }
 
 func (m *Manager) enrichPeriod(ctx context.Context, p readerModel.VisitPeriodStats) EnrichedPeriodStats {
-	enriched := EnrichedPeriodStats{VisitPeriodStats: p}
+	// ByUser инициализируется пустым (не nil) срезом - см. тот же приём и
+	// обоснование у reader.enrichPeriod (решение пользователя,
+	// 2026-12-07).
+	enriched := EnrichedPeriodStats{VisitPeriodStats: p, ByUser: []EnrichedLibrarianVisitCounts{}}
 	for _, u := range p.ByUser {
 		enriched.ByUser = append(enriched.ByUser, EnrichedLibrarianVisitCounts{
 			UserId:               u.UserId,

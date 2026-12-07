@@ -244,19 +244,30 @@ func (m *Manager) resolveReader(ctx context.Context, ticketNumberOrBarcode strin
 	if reader_.ExpirationDate != nil && reader_.ExpirationDate.Before(time.Now()) {
 		return reader_, StatusExpired, nil
 	}
-	filter := &readerModel.ReaderFilter{Iin: reader_.Iin}
-	_, readers, err := m.readerMan.List(ctx, filter, nil)
-	if err != nil {
-		return nil, "", errors.New("reader by iin not found")
-	}
-	var activeCnt int
-	for _, rd := range readers {
-		if rd.Status == "active" {
-			activeCnt++
+	// Проверка "несколько активных читателей с одним ИИН" имеет смысл,
+	// только когда ИИН вообще есть: у читателя не из Казахстана он
+	// необязателен (см. KazakhstanCitizenshipId в dto/create.go,update.go)
+	// и обычно пуст. ReaderFilter.Sql не накладывает условие по Iin вовсе,
+	// если оно пустое (аналог бага, пойманного 2026-12-08 с лимитом List),
+	// так что List() при пустом Iin вернул бы ВСЕХ активных читателей
+	// библиотеки - activeCnt>1 был бы почти всегда true, и статус
+	// checkIin ложно выставлялся бы на каждый контроль иностранного
+	// читателя (баг, пойманный 2026-12-07).
+	if reader_.Iin != "" {
+		filter := &readerModel.ReaderFilter{Iin: reader_.Iin}
+		_, readers, err := m.readerMan.List(ctx, filter, nil)
+		if err != nil {
+			return nil, "", errors.New("reader by iin not found")
 		}
-	}
-	if activeCnt > 1 {
-		return reader_, StatusCheckIin, nil
+		var activeCnt int
+		for _, rd := range readers {
+			if rd.Status == "active" {
+				activeCnt++
+			}
+		}
+		if activeCnt > 1 {
+			return reader_, StatusCheckIin, nil
+		}
 	}
 	// "в зале"/"вышел" определяется открытым визитом (visit.checked_out_at
 	// is null), а не текстовым полем на Reader (раньше - захардкоженный

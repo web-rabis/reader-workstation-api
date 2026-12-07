@@ -73,7 +73,12 @@ func (m *Manager) LibrarianName(ctx context.Context, userId int64) string {
 }
 
 func (m *Manager) enrichPeriod(ctx context.Context, p readerModel.ReaderPeriodStats) EnrichedPeriodStats {
-	enriched := EnrichedPeriodStats{ReaderPeriodStats: p}
+	// AuditByUser инициализируется пустым (не nil) срезом - без данных за
+	// период (решение пользователя, 2026-12-07: типично для "today" в
+	// начале суток) p.AuditByUser сам nil, и без этой инициализации поле
+	// сериализовалось бы в JSON как null вместо [], на чём падал фронтенд
+	// (Dashboard.tsx делает stats.auditByUser.length).
+	enriched := EnrichedPeriodStats{ReaderPeriodStats: p, AuditByUser: []EnrichedLibrarianAuditCounts{}}
 	for _, a := range p.AuditByUser {
 		enriched.AuditByUser = append(enriched.AuditByUser, EnrichedLibrarianAuditCounts{
 			UserId:            a.UserId,
